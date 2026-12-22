@@ -1,9 +1,8 @@
 {
-	"extends": "../tsconfig.json",
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo.e2e.json",
-		"types": ["node"],
-		"paths": {}
+		"types": ["node"]
 	},
 	"include": ["."]
 }

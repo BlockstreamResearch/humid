@@ -9,17 +9,17 @@ import webExtension, { readJsonFile } from "vite-plugin-web-extension";
 
 import { manifestVersion } from "./scripts/manifestVersion.ts";
 
-const manifest = readJsonFile("apps/extension/src/manifest.json");
+const here = (...parts: string[]) => path.resolve(import.meta.dirname, ...parts);
+
+const manifest = readJsonFile(here("src/manifest.json"));
 
 function isBuildWatchCommand() {
 	return process.argv.includes("--watch") || process.argv.includes("-w");
 }
 
 function generateManifest() {
-	const pkg = readJsonFile("apps/extension/package.json");
+	const pkg = readJsonFile(here("package.json"));
 	return {
-		name: pkg.name,
-		description: pkg.description,
 		...manifestVersion(pkg.version),
 		...manifest,
 	};
@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
 		isBuildWatchCommand() && process.env.HUMID_EXTENSION_AUTO_LAUNCH !== "true";
 
 	return {
-		root: "apps/extension",
+		root: here(),
 		server: {
 			sourcemapIgnoreList: false,
 		},
@@ -56,14 +56,6 @@ export default defineConfig(({ mode }) => {
 				disableAutoLaunch,
 			}),
 			tailwindcss(),
-			{
-				name: "markdown-loader",
-				transform(code, id) {
-					if (id.endsWith(".md")) {
-						return `export default ${JSON.stringify(code)};`;
-					}
-				},
-			},
 			...(isDevelopment
 				? [
 						checker({
@@ -84,9 +76,9 @@ export default defineConfig(({ mode }) => {
 		],
 		resolve: {
 			alias: {
-				"@": path.resolve(process.cwd(), "apps/extension/src"),
-				"@config": path.resolve(process.cwd(), "apps/extension/src/config.ts"),
-				"@public": path.resolve(process.cwd(), "apps/extension/public"),
+				"@": here("src"),
+				"@config": here("src/config.ts"),
+				"@public": here("public"),
 			},
 			extensions: [".mjs", ".js", ".ts", ".jsx", ".tsx", ".json"],
 			dedupe: ["react", "react-dom"],
@@ -95,7 +87,7 @@ export default defineConfig(({ mode }) => {
 		build: {
 			target: "esnext",
 			sourcemap: true,
-			outDir: path.resolve(process.cwd(), "dist"),
+			outDir: here("dist"),
 			emptyOutDir: true,
 		},
 	};

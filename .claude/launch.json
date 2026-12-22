@@ -10,7 +10,7 @@
 		{
 			"name": "storybook",
 			"runtimeExecutable": "bunx",
-			"runtimeArgs": ["storybook", "dev", "-p", "6007", "--ci", "--quiet", "--no-open"],
+			"runtimeArgs": ["storybook", "dev", "-c", "apps/extension/.storybook", "-p", "6007", "--ci", "--quiet", "--no-open"],
 			"port": 6007
 		}
 	]

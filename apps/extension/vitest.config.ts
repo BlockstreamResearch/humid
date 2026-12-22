@@ -9,7 +9,7 @@ import extensionConfig from "./vite.config";
 const { resolve } = extensionConfig({ command: "serve", mode: "test" });
 
 export default defineConfig({
-	plugins: [storybookTest({ configDir: path.resolve(".storybook") })],
+	plugins: [storybookTest({ configDir: path.resolve(import.meta.dirname, ".storybook") })],
 	resolve,
 	test: {
 		name: "storybook",

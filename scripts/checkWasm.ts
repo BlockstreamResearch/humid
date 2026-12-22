@@ -16,7 +16,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const packages: Record<string, WasmPackage> = {
 	lwk: {
 		built: "lwk/lwk_wasm/pkg/lwk_wasm_bg.wasm",
-		installed: "node_modules/lwk_wasm/lwk_wasm_bg.wasm",
+		installed: "apps/extension/node_modules/lwk_wasm/lwk_wasm_bg.wasm",
 		buildScript: "build:wasm:lwk",
 		requiredDeclarations: {
 			declarationsFile: "lwk/lwk_wasm/pkg/lwk_wasm.d.ts",
@@ -27,7 +27,7 @@ const packages: Record<string, WasmPackage> = {
 	},
 	smplx: {
 		built: "smplx/crates/wasm/pkg/smplx_wasm_bg.wasm",
-		installed: "node_modules/smplx-wasm/smplx_wasm_bg.wasm",
+		installed: "apps/extension/node_modules/smplx-wasm/smplx_wasm_bg.wasm",
 		buildScript: "build:wasm:smplx",
 	},
 };

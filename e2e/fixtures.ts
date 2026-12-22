@@ -6,7 +6,7 @@ import { type BrowserContext, chromium, test as base } from "@playwright/test";
 import { Dapp } from "./dapp";
 import { Wallet } from "./wallet";
 
-const EXTENSION_DIR = path.resolve(import.meta.dirname, "../dist");
+const EXTENSION_DIR = path.resolve(import.meta.dirname, "../apps/extension/dist");
 
 export const test = base.extend<{ context: BrowserContext; dapp: Dapp; wallet: Wallet }>({
 	// eslint-disable-next-line no-empty-pattern -- Playwright reads fixture dependencies from the pattern.

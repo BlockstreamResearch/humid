@@ -4,21 +4,26 @@ import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
 import type { PluginOption } from "vite";
 
-const rootDir = process.cwd();
+const rootDir = path.resolve(import.meta.dirname, "..");
 
 const EXCLUDED_PLUGIN_HINTS = ["web-extension", "checker", "visualizer"];
 
+// Vite's nested plugin type is too deep to flatten at the type level.
+function flatten(plugins: PluginOption[]): PluginOption[] {
+	return (plugins as unknown[]).flat(Number.POSITIVE_INFINITY) as PluginOption[];
+}
+
 function stripProjectOnlyPlugins(plugins: PluginOption[]): PluginOption[] {
-	return plugins.flat(Number.POSITIVE_INFINITY).filter((plugin) => {
+	return flatten(plugins).filter((plugin) => {
 		if (!plugin || typeof plugin !== "object" || !("name" in plugin)) return true;
 
 		return !EXCLUDED_PLUGIN_HINTS.some((hint) => plugin.name.includes(hint));
-	}) as PluginOption[];
+	});
 }
 
 function hasPlugin(plugins: PluginOption[], hint: string): boolean {
-	return plugins.flat(Number.POSITIVE_INFINITY).some((plugin) => {
-		return Boolean(plugin) && typeof plugin === "object" && "name" in plugin
+	return flatten(plugins).some((plugin) => {
+		return Boolean(plugin) && typeof plugin === "object" && plugin !== null && "name" in plugin
 			? plugin.name.includes(hint)
 			: false;
 	});
@@ -29,7 +34,7 @@ const config: StorybookConfig = {
 		name: "@storybook/react-vite",
 		options: {},
 	},
-	stories: ["../apps/extension/src/**/*.stories.@(ts|tsx)"],
+	stories: ["../src/**/*.stories.@(ts|tsx)"],
 	addons: ["@storybook/addon-vitest"],
 	core: {
 		disableTelemetry: true,

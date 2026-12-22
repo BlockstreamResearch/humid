@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 
-import { SMPLX_COMPILER_VERSION } from "../../smplx-compiler/src/compilerVersion";
 import { Manifest } from "./document/manifest";
 import { refuseUnsupported, satisfies } from "./document/refuse";
 import { Refusal } from "./refusal";
 
+const COMPILER_VERSION = "0.9.0";
 const EXAMPLES = ["dex", "last_will", "lending_v2", "lending_v3", "p2pk", "relay"];
 
 function example(name: string) {
@@ -28,8 +28,8 @@ function outcome(name: string) {
 	const { contractSources, manifest } = example(name);
 
 	return (
-		refuseUnsupported(manifest, { compilerVersion: SMPLX_COMPILER_VERSION, contractSources })
-			?.reject ?? "read-in-full"
+		refuseUnsupported(manifest, { compilerVersion: COMPILER_VERSION, contractSources })?.reject ??
+		"read-in-full"
 	);
 }
 

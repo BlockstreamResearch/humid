@@ -38,7 +38,7 @@
 	"ignorePatterns": [
 		"lwk/**",
 		"smplx/**",
-		"dist/**",
+		"**/dist/**",
 		"build/**",
 		"node_modules/**",
 		"apps/extension/public/**",

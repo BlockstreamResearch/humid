@@ -1,8 +1,7 @@
 {
-	"extends": "../tsconfig.json",
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo.packages.json",
-		"paths": {}
+		"tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo.packages.json"
 	},
 	"include": ["."]
 }

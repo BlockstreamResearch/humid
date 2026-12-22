@@ -21,7 +21,7 @@
 		".agents/**",
 		"README.md",
 		"CHANGELOG.md",
-		"dist/**",
+		"**/dist/**",
 		"build/**",
 		"node_modules/**",
 		"apps/extension/public/**",

@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 
-import { SMPLX_COMPILER_VERSION } from "@humid/smplx-compiler";
 import {
 	isRefusal,
 	type ManifestReview,
@@ -24,6 +23,7 @@ import {
 	createSmplxProgramAbi,
 	createSmplxScriptHasher,
 } from "./compileProgramWithSmplx";
+import { SMPLX_COMPILER_VERSION } from "./compilerVersion";
 import { smplx } from "./smplxWasmForTests";
 
 const NETWORK = "liquidtestnet";
