@@ -30,6 +30,15 @@ type CacheEntry = {
 const MIN_SYNC_INTERVAL_MS = 60_000;
 const RETRY_AFTER_FAILURE_MS = 5_000;
 
+function snapshotOf(entry: CacheEntry): PortfolioSnapshot {
+	return {
+		data: entry.data,
+		error: entry.error,
+		isSyncing: entry.inFlight,
+		syncedAt: entry.syncedAt,
+	};
+}
+
 export function createPortfolioSyncEngine(
 	resolveTarget: () => Promise<PortfolioSyncTarget>,
 	store?: PortfolioSnapshotStore,
@@ -128,13 +137,6 @@ export function createPortfolioSyncEngine(
 
 		return sync;
 	};
-
-	const snapshotOf = (entry: CacheEntry): PortfolioSnapshot => ({
-		data: entry.data,
-		error: entry.error,
-		isSyncing: entry.inFlight,
-		syncedAt: entry.syncedAt,
-	});
 
 	return {
 		isSyncing(key) {

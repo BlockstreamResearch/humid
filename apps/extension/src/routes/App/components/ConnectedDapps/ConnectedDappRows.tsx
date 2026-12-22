@@ -10,12 +10,12 @@ export function ConnectedDappRows({
 	dapps,
 	isError,
 	isLoading,
-	row,
+	renderRow,
 }: {
 	dapps: ConnectedDappView[];
 	isError: boolean;
 	isLoading: boolean;
-	row: (dapp: ConnectedDappView, key: string) => ReactNode;
+	renderRow: (dapp: ConnectedDappView, key: string) => ReactNode;
 }) {
 	if (isLoading) {
 		return <ListMessage>Loading connected dapps…</ListMessage>;
@@ -38,7 +38,9 @@ export function ConnectedDappRows({
 	}
 
 	return (
-		<div className="flex flex-col">{dapps.map((dapp) => row(dapp, connectedDappKey(dapp)))}</div>
+		<div className="flex flex-col">
+			{dapps.map((dapp) => renderRow(dapp, connectedDappKey(dapp)))}
+		</div>
 	);
 }
 

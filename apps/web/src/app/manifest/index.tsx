@@ -222,11 +222,11 @@ function RequestCard({
 						<Button
 							onClick={() =>
 								call(async () => {
-									const result = await wallet.processConfidentialTransaction(raw);
+									const sent = await wallet.processConfidentialTransaction(raw);
 
-									onSent(result);
+									onSent(sent);
 
-									return result;
+									return sent;
 								})
 							}
 							disabled={pending}

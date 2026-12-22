@@ -393,6 +393,8 @@ async function failing(
 	throw new Error("The method was expected to refuse and did not.");
 }
 
+const rateFor = async (targetBlocks: number) => (targetBlocks === 1 ? 3000 : 1000);
+
 describe("a wallet coin", () => {
 	test("funds an input the manifest pins to the wallet's address", async () => {
 		const pinned = structuredClone(p2pkManifest) as {
@@ -445,8 +447,6 @@ describe("the order a contract action happens in", () => {
 	});
 
 	describe("the fee speed", () => {
-		const rateFor = async (targetBlocks: number) => (targetBlocks === 1 ? 3000 : 1000);
-
 		const signedRate = async (result?: unknown) => {
 			const log = journal();
 			const module = smplxSubstitute(log);

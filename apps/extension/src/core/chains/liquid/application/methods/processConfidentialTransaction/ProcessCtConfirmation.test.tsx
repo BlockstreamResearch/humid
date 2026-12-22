@@ -137,15 +137,15 @@ describe("the payload this surface accepts", () => {
 	});
 });
 
-describe("which body the host is given", () => {
-	const rendered = (data: unknown, onConfirm: () => void = () => {}) =>
-		processCtConfirmationRenderer.render({
-			busy: false,
-			onConfirm,
-			onDecline: () => {},
-			request: { data } as never,
-		});
+const rendered = (data: unknown, onConfirm: () => void = () => {}) =>
+	processCtConfirmationRenderer.render({
+		busy: false,
+		onConfirm,
+		onDecline: () => {},
+		request: { data } as never,
+	});
 
+describe("which body the host is given", () => {
 	test("is registered under the kind the method puts on the payload", () => {
 		expect(processCtConfirmationRenderer.kind).toBe(PROCESS_CT_CONFIRMATION_KIND);
 	});

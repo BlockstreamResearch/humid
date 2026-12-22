@@ -96,6 +96,7 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 			<UiField>
 				<UiFieldLabel>Headers</UiFieldLabel>
 				{headers.map((header, index) => (
+					// oxlint-disable-next-line react/no-array-index-key -- headers have no identity of their own
 					<div key={index} className="flex items-center gap-2">
 						<UiInput
 							placeholder="Header"

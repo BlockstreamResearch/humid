@@ -577,12 +577,17 @@ describe("dex", () => {
 	});
 });
 
+function hashOf(script: string): string {
+	return bytesToHex(sha256(hexToBytes(script)));
+}
+
+function committedBy(review: ManifestReview): string {
+	return review.programs.find(({ utxoType }) => utxoType === "relay")?.argumentsJson ?? "";
+}
+
 describe("relay", () => {
 	const relay = new ReferenceExample("relay");
 	const payee = { payee: SIGNER.address() };
-	const hashOf = (script: string) => bytesToHex(sha256(hexToBytes(script)));
-	const committedBy = (review: ManifestReview) =>
-		review.programs.find(({ utxoType }) => utxoType === "relay")?.argumentsJson ?? "";
 
 	test("commits to the payee address's script hash and releases to that address, each at exactly the fee shown", async () => {
 		const funded = await relay.reviewed("RelayToAddress", {

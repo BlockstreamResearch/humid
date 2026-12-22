@@ -65,7 +65,7 @@ function DappRows({
 	return (
 		<ConnectedDappRows
 			{...rows}
-			row={(dapp, key) => (
+			renderRow={(dapp, key) => (
 				<Link
 					key={key}
 					className="hover:bg-accent flex items-center gap-2 rounded-lg px-2 py-2 transition-colors"

@@ -6,7 +6,7 @@ import {
 	WalletConnectConnector,
 	type ChainAdapterConnector,
 } from "@reown/appkit-controllers";
-import type UniversalProvider from "@walletconnect/universal-provider";
+import type WalletConnectProvider from "@walletconnect/universal-provider";
 
 import { createInjectedProvider, waitForProvider } from "./provider";
 import {
@@ -50,7 +50,7 @@ export class InjectedCaipAdapter extends AdapterBlueprint<ChainAdapterConnector>
 		});
 	}
 
-	async setUniversalProvider(universalProvider: UniversalProvider) {
+	async setUniversalProvider(universalProvider: WalletConnectProvider) {
 		if (!this.namespace) {
 			throw new Error("InjectedCaipAdapter:setUniversalProvider - namespace is required");
 		}

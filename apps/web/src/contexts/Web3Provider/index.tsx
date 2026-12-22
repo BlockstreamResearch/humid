@@ -132,6 +132,7 @@ export const Web3Provider = ({ children }: PropsWithChildren) => {
 	if (!isInitialized) return null;
 
 	return (
+		// oxlint-disable-next-line react/jsx-no-constructed-context-values -- AppKit hooks return new functions on every render
 		<web3Context.Provider value={{ isInitialized, connectAsync }}>
 			<QueryClientProvider client={queryClient}>
 				<HumidProvider>{children}</HumidProvider>

@@ -20,7 +20,7 @@
 		"web:preview": "bun --filter='./apps/web' run preview",
 		"web:typecheck": "bun --filter='./apps/web' run typecheck",
 		"typecheck": "bun --filter=@humid/extension run typecheck",
-		"lint": "oxlint .",
+		"lint": "oxlint . --deny-warnings",
 		"lint:fix": "oxlint . --fix",
 		"format": "oxfmt . --write",
 		"format:check": "oxfmt . --check",

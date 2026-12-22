@@ -8,7 +8,9 @@
 	"plugins": ["react", "jsx-a11y", "typescript", "unicorn", "oxc", "import"],
 	"rules": {
 		"react/react-in-jsx-scope": "off",
-		"eslint/no-console": ["warn", { "allow": ["warn", "error"] }]
+		"eslint/no-console": ["warn", { "allow": ["warn", "error"] }],
+		"import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@/localization"] }],
+		"oxc/no-map-spread": "off"
 	},
 	"overrides": [
 		{
@@ -28,6 +30,18 @@
 				"jsx-a11y/anchor-is-valid": "warn",
 				"jsx-a11y/control-has-associated-label": "warn"
 			}
+		},
+		{
+			"files": ["apps/extension/src/core/chains/liquid/adapters/lwk/sync-worker/**"],
+			"rules": {
+				"unicorn/require-post-message-target-origin": "off"
+			}
+		},
+		{
+			"files": ["e2e/**"],
+			"rules": {
+				"eslint/no-await-in-loop": "off"
+			}
 		}
 	],
 	"settings": {
@@ -39,10 +53,20 @@
 		"lwk/**",
 		"smplx/**",
 		"**/dist/**",
-		"build/**",
 		"node_modules/**",
 		"apps/extension/public/**",
-		"apps/extension/src/api/modules/**/types.ts",
-		"apps/extension/src/assets/**"
+		"apps/extension/src/localization/**",
+		"apps/extension/src/ui/UiBreadcrumb.tsx",
+		"apps/extension/src/ui/UiButtonGroup.tsx",
+		"apps/extension/src/ui/UiCalendar/**",
+		"apps/extension/src/ui/UiChart.tsx",
+		"apps/extension/src/ui/UiDock.tsx",
+		"apps/extension/src/ui/UiFileUpload.tsx",
+		"apps/extension/src/ui/UiInputGroupSubmit.tsx",
+		"apps/extension/src/ui/UiItem.tsx",
+		"apps/extension/src/ui/UiMarkdown/**",
+		"apps/extension/src/ui/UiPagination.tsx",
+		"apps/extension/src/ui/UiSidebar.tsx",
+		"apps/extension/src/ui/UiToggleGroup.tsx"
 	]
 }

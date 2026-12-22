@@ -17,7 +17,7 @@ export function ConnectedDappsList({
 	return (
 		<ConnectedDappRows
 			{...rows}
-			row={(dapp, key) => (
+			renderRow={(dapp, key) => (
 				<ConnectedDappRow
 					key={key}
 					dapp={dapp}

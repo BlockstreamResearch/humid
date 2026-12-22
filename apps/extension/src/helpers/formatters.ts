@@ -1,5 +1,4 @@
 import dayjs from "dayjs";
-import "dayjs/locale/en";
 
 export function setDayjsLocale(locale: string) {
 	dayjs.locale(locale);

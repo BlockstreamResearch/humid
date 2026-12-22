@@ -198,16 +198,16 @@ export function createDappAuthorization(
 			methods: resolveGrantedMethods(supported.methods, decision.result),
 		};
 
-		const accountsByChain: Record<string, string[]> = {};
-
-		if (resolveConnectedAccountIds) {
-			for (const chainId of supported.chains) {
-				accountsByChain[chainId] = await resolveConnectedAccountIds(
-					chainId,
-					scope.accountGroupIds,
-				).catch(() => []);
-			}
-		}
+		const accountsByChain: Record<string, string[]> = resolveConnectedAccountIds
+			? Object.fromEntries(
+					await Promise.all(
+						supported.chains.map(async (chainId) => [
+							chainId,
+							await resolveConnectedAccountIds(chainId, scope.accountGroupIds).catch(() => []),
+						]),
+					),
+				)
+			: {};
 
 		const sessionScopes = toCaip25Scopes(scope, accountsByChain);
 		const scopedProperties = toCaip25ScopedProperties(scope);

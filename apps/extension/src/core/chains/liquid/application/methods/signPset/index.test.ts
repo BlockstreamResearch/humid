@@ -18,8 +18,8 @@ function request(signInputs: { index: number; sighashTypes?: number[] }[]) {
 		authorization: DENY_ALL_AUTHORIZATION,
 		chain: resolveLiquidChain(LIQUID_TESTNET_CHAIN_ID),
 		// Like the real window: it waits for the review, and fails with it when the review refuses.
-		confirm: async (request: Promise<unknown>) => {
-			await request;
+		confirm: async (review: Promise<unknown>) => {
+			await review;
 			prompted = true;
 
 			return { approved: false };
@@ -46,17 +46,15 @@ function request(signInputs: { index: number; sighashTypes?: number[] }[]) {
 	return { prompted: () => prompted, result };
 }
 
-test("refuses, instead of asking for approval, an input that is not this account's or an undeclared sighash", async () => {
-	for (const [signInputs, refusal] of [
-		[[{ index: 0 }], "The input at index 0 is not this account's"],
-		[[{ index: 1 }], "The input at index 1 uses sighash 131"],
-		[[{ index: 5 }], "The transaction has no input at index 5"],
-	] as const) {
-		const asked = request([...signInputs]);
+test.each([
+	["The input at index 0 is not this account's", 0],
+	["The input at index 1 uses sighash 131", 1],
+	["The transaction has no input at index 5", 5],
+])("refuses instead of asking for approval: %s", async (refusal, index) => {
+	const asked = request([{ index }]);
 
-		await expect(asked.result).rejects.toThrow(refusal);
-		expect(asked.prompted()).toBe(false);
-	}
+	await expect(asked.result).rejects.toThrow(refusal);
+	expect(asked.prompted()).toBe(false);
 });
 
 test("asks the user once each listed input is this account's and its sighash was declared", async () => {

@@ -223,8 +223,8 @@ export const createProcessLiquidConfidentialTransaction = (
 						readTxOut: dependencies.readTxOut(context.chain),
 					},
 					compiler: tools.compiler,
-					estimateFee: (draft, feeRateSatsPerKvb) =>
-						tools.estimateFee(draft, feeRateSatsPerKvb, signingDerivationPathOf(context, account)),
+					estimateFee: (draft, rate) =>
+						tools.estimateFee(draft, rate, signingDerivationPathOf(context, account)),
 					wallet: {
 						address: signingAddress.explicit,
 						holdingsOf: (asset) => fundable(context, account, asset),
