@@ -2,7 +2,14 @@ import { expect } from "@playwright/test";
 
 export const ESPLORA_URL = "http://127.0.0.1:3000";
 
-export type ChainTransaction = { fee: number; status: { confirmed: boolean } };
+type ChainOutput = { scriptpubkey_address?: string; value?: number };
+
+export type ChainTransaction = {
+	fee: number;
+	status: { confirmed: boolean };
+	vin: { prevout: ChainOutput }[];
+	vout: ChainOutput[];
+};
 
 export async function confirmedTransaction(txid: string): Promise<ChainTransaction> {
 	let transaction: ChainTransaction | undefined;
