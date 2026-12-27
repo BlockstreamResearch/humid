@@ -1,15 +1,13 @@
 import type { ConfirmationRenderer } from "@/common/Confirmation";
 import { SendReview, type SendReviewData } from "@/common/Confirmation/SendReview";
-import { ShownAsset } from "@/common/Confirmation/ShownAsset";
-
-import type { KnownAsset } from "../../confirmationFacts";
+import { type KnownAssets, ShownAsset } from "@/common/Confirmation/ShownAsset";
 
 export const SEND_TRANSFER_CONFIRMATION_KIND = "liquid.sendTransfer";
 
 export type SendTransferConfirmationData = {
 	account: string;
 	assetId: string;
-	assets: Record<string, KnownAsset>;
+	assets: KnownAssets;
 	feeAssetId: string;
 	kind: typeof SEND_TRANSFER_CONFIRMATION_KIND;
 	network: string;
@@ -22,8 +20,6 @@ export const sendTransferConfirmationRenderer: ConfirmationRenderer = {
 		if (!isSendTransferConfirmationData(request.data)) return null;
 
 		const data = request.data;
-		const shown = (id: string) =>
-			new ShownAsset(id, data.assets[id]?.ticker, data.assets[id]?.decimals);
 
 		return (
 			<SendReview
@@ -31,8 +27,8 @@ export const sendTransferConfirmationRenderer: ConfirmationRenderer = {
 				network={data.network}
 				signer={`Signing with ${data.account}`}
 				rejectLabel="Reject"
-				asset={shown(data.assetId)}
-				feeAsset={shown(data.feeAssetId)}
+				asset={ShownAsset.of(data.assetId, data.assets)}
+				feeAsset={ShownAsset.of(data.feeAssetId, data.assets)}
 				review={data.review}
 				isSending={busy}
 				onReject={onDecline}

@@ -14,7 +14,7 @@ export type AssetMetadata = {
 const registryEntrySchema = z.object({
 	contract: z
 		.object({
-			entity: z.object({ domain: z.string().regex(/^[a-z0-9.-]{1,253}\.[a-z]{2,}$/iu) }),
+			entity: z.object({ domain: z.string().regex(/^[a-z0-9.-]{1,253}\.[a-z]{2,}$/u) }),
 			name: z.string().regex(/^[\x20-\x7e]{1,255}$/u),
 			precision: z.number().int().min(0).max(8),
 			ticker: z.string().regex(/^[a-zA-Z0-9.-]{3,24}$/u),

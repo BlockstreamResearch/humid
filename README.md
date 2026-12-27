@@ -22,7 +22,7 @@ Here are the core goals the Humid wallet pursues:
 - Privacy-oriented functionality limiting what dApps can see without explicit user approvals.
 - Generic dApp <> wallet communication interface via [Wallet RPC ELIP](https://github.com/ElementsProject/ELIPs/pull/36).
 - Building and signing of Simplicity transactions via [Tx Manifest ELIP](https://github.com/ElementsProject/ELIPs/pull/41).
-- Display exactly what transcations are doing via [Simplicity Clear Signing ELIP](https://github.com/ElementsProject/ELIPs/pull/40).
+- Display exactly what transcations are doing via [Clear Signing ELIP](https://github.com/ElementsProject/ELIPs/blob/main/elip-0206.mediawiki).
 - Wallet Connect infrastructure for establishing a dApp <> wallet connection.
 
 ## Contributing

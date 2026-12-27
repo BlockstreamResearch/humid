@@ -12,10 +12,10 @@ import { UiCopyButton } from "@/ui/UiCopyButton";
 
 import { ConfirmationLayout, hostOf } from "./ConfirmationLayout";
 import { AmountRow, ConfirmationSection } from "./ConfirmationParts";
-import { ShownAsset } from "./ShownAsset";
+import { type KnownAssets, ShownAsset } from "./ShownAsset";
 
 export type TransactionReceiptData = {
-	assets: Record<string, { decimals: number; ticker: string }>;
+	assets: KnownAssets;
 	changes: { amount: string; asset: string }[];
 	explorerUrl?: string;
 	fee: string;
@@ -86,17 +86,13 @@ export function TransactionReceipt({
 					</div>
 				</div>
 				<ConfirmationSection title={sent ? "Balance changes" : "If the dapp sends the transaction"}>
-					{receipt.changes.map((change) => {
-						const known = receipt.assets[change.asset];
-
-						return (
-							<AmountRow
-								key={change.asset}
-								asset={new ShownAsset(change.asset, known?.ticker, known?.decimals)}
-								units={BigInt(change.amount)}
-							/>
-						);
-					})}
+					{receipt.changes.map((change) => (
+						<AmountRow
+							key={change.asset}
+							asset={ShownAsset.of(change.asset, receipt.assets)}
+							units={BigInt(change.amount)}
+						/>
+					))}
 					<div className="border-border/60 flex items-center justify-between border-t py-2.5 text-sm">
 						<span className="text-muted-foreground">Network fee</span>
 						<span className="font-mono tabular-nums">{receipt.fee}</span>

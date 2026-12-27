@@ -8,7 +8,7 @@ const UNLISTED = "cc".repeat(32);
 
 const asset = (rawAssetId: string, verified: boolean) => ({
 	decimals: verified ? 2 : 0,
-	metadata: { isNative: false, issuerDomain: null, verified },
+	metadata: { isNative: false, issuerDomain: verified ? "tether.to" : null, verified },
 	rawAssetId,
 	symbol: verified ? "USDt" : "cccc…cccc",
 });
@@ -24,6 +24,6 @@ describe("the assets a confirmation can name", () => {
 		);
 
 		expect(Object.keys(known).toSorted()).toEqual([POLICY, LISTED].toSorted());
-		expect(known[LISTED]).toEqual({ decimals: 2, ticker: "USDt" });
+		expect(known[LISTED]).toEqual({ decimals: 2, issuerDomain: "tether.to", ticker: "USDt" });
 	});
 });

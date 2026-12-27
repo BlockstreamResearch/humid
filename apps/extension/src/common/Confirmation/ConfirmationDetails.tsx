@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { UiCollapsible, UiCollapsibleContent, UiCollapsibleTrigger } from "@/ui/UiCollapsible";
 
 import { DappProvided } from "./ConfirmationParts";
+import type { ShownAsset } from "./ShownAsset";
 
 export function ConfirmationDetails({
 	summary,
@@ -57,7 +58,7 @@ export function DetailsRow({
 	addressByDapp?: boolean;
 	index?: number;
 	label: string;
-	note?: string;
+	note?: ReactNode;
 	noteByDapp?: boolean;
 	value?: ReactNode;
 }) {
@@ -84,6 +85,28 @@ export function DetailsRow({
 				<span className="text-muted-foreground font-mono text-xs tabular-nums">{value}</span>
 			)}
 		</div>
+	);
+}
+
+/** Any issuer can take any ticker, so each asset shows its issuer and its ID in full. */
+export function AssetsGroup({ assets }: { assets: readonly ShownAsset[] }) {
+	const unique = [...new Map(assets.map((asset) => [asset.id, asset])).values()];
+
+	return (
+		<DetailsGroup title="Assets">
+			{unique.map((asset) => (
+				<DetailsRow
+					key={asset.id}
+					label={asset.ticker ?? "Unknown asset"}
+					note={
+						asset.issuerDomain ? (
+							<span className="break-all whitespace-normal">{asset.issuerDomain}</span>
+						) : undefined
+					}
+					address={asset.id}
+				/>
+			))}
+		</DetailsGroup>
 	);
 }
 

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { ProcessCtConfirmation, ProcessCtUnreadable } from "./ProcessCtConfirmation";
-import { LENDING_OFFER, PAYEE_ADDRESS } from "./processCtFixtures";
+import { LENDING_OFFER, PAYEE_ADDRESS, RECEIPT, USDT } from "./processCtFixtures";
 
 const meta = {
 	title: "Dapp/ContractActionConfirmation",
@@ -45,6 +45,9 @@ export const Default: Story = {
 		await expect(canvas.getByText("dapp: Lender payout")).toBeVisible();
 		await expect(canvas.getByText("dapp: Collateral held until repayment")).toBeVisible();
 		await expect(canvas.getByText(PAYEE_ADDRESS)).toBeVisible();
+		await expect(canvas.getByText("tether.to")).toBeVisible();
+		await expect(canvas.getByText(USDT)).toBeVisible();
+		await expect(canvas.getByText(RECEIPT)).toBeVisible();
 
 		await userEvent.click(canvas.getByRole("button", { name: /sign and send/i }));
 		await expect(args.onConfirm).toHaveBeenCalledWith({ targetBlocks: 60 });

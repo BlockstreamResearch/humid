@@ -13,7 +13,10 @@ const USDT = new ShownAsset(
 	"b612eb46313a2cd6ebabd8b7a8eed5696e29898b87a43bff41c94f51acef9d73",
 	"USDt",
 	8,
+	"tether.to",
 );
+
+const UNKNOWN_ID = `8c2d${"7e".repeat(28)}04ab`;
 
 const CONFIDENTIAL =
 	"tlq1qqf8er278e6nyvuwtgf39e6ewvdcnjupn9a86rzpx655y5lhkt0walu3djf9cklkxd3ryld97hu8h3xepw7sh2rlu7q45dcew5h3k0vjw29m4x7c8a";
@@ -81,6 +84,19 @@ export const TokenToExplicit: Story = {
 
 		await expect(canvas.getByText("Network fee", { selector: "span" })).toBeVisible();
 		await expect(canvas.getByRole("note")).toHaveTextContent(/explicit/);
+		await expect(canvas.getByText("tether.to")).toBeVisible();
+		await expect(canvas.getByText(USDT.id)).toBeVisible();
+		await expect(canvas.getByText(LBTC.id)).toBeVisible();
+	},
+};
+
+export const UnknownToken: Story = {
+	args: { asset: new ShownAsset(UNKNOWN_ID) },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		await expect(canvas.getByText("Unknown asset", { selector: "span" })).toBeVisible();
+		await expect(canvas.getByText(UNKNOWN_ID)).toBeVisible();
 	},
 };
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { ConfirmationRenderer } from "@/common/Confirmation";
 import {
+	AssetsGroup,
 	ConfirmationDetails,
 	count,
 	DetailsGroup,
@@ -19,15 +20,14 @@ import {
 	ConfirmationSection,
 } from "@/common/Confirmation/ConfirmationParts";
 import { DEFAULT_TARGET_BLOCKS, FeeSpeedPicker } from "@/common/Confirmation/FeeSpeedPicker";
-import { ShownAsset } from "@/common/Confirmation/ShownAsset";
-import type { KnownAsset } from "@/core/chains/liquid/application/confirmationFacts";
+import { type KnownAssets, ShownAsset } from "@/common/Confirmation/ShownAsset";
 import { issuanceNote } from "@/core/chains/liquid/presentation/issuanceNote";
 import { UiButton } from "@/ui/UiButton/base";
 
 export const PROCESS_CT_CONFIRMATION_KIND = "liquid.processConfidentialTransaction";
 
 export type ProcessCtConfirmationData = {
-	assets: Record<string, KnownAsset>;
+	assets: KnownAssets;
 	broadcast: boolean;
 	kind: typeof PROCESS_CT_CONFIRMATION_KIND;
 	network: string;
@@ -71,7 +71,12 @@ export function isProcessCtConfirmationData(value: unknown): value is ProcessCtC
 		!isRecord(value.assets) ||
 		!Object.values(value.assets).every(
 			(known) =>
-				isRecord(known) && typeof known.ticker === "string" && typeof known.decimals === "number",
+				isRecord(known) &&
+				typeof known.ticker === "string" &&
+				typeof known.decimals === "number" &&
+				(known.issuerDomain === undefined ||
+					known.issuerDomain === null ||
+					typeof known.issuerDomain === "string"),
 		)
 	) {
 		return false;
@@ -176,11 +181,7 @@ export function ProcessCtConfirmation({
 	const [targetBlocks, setTargetBlocks] = useState(DEFAULT_TARGET_BLOCKS);
 	const { shown } =
 		data.speeds.find((speed) => speed.targetBlocks === targetBlocks) ?? data.speeds.at(-1)!;
-	const assetOf = (id: string) => {
-		const known = data.assets[id];
-
-		return new ShownAsset(id, known?.ticker, known?.decimals);
-	};
+	const assetOf = (id: string) => ShownAsset.of(id, data.assets);
 	const amountOf = ({ value }: { value: string }, asset: { value: string }) =>
 		assetOf(asset.value).amountWithLabel(BigInt(value));
 
@@ -265,6 +266,7 @@ export function ProcessCtConfirmation({
 						))}
 					</DetailsGroup>
 				)}
+				<AssetsGroup assets={assetIdsOf(shown).map(assetOf)} />
 			</ConfirmationDetails>
 		</ConfirmationLayout>
 	);
@@ -347,6 +349,17 @@ function FlowDetailsRow({
 			);
 		}
 	}
+}
+
+/** The summary can name an asset that the transaction does not move. */
+function assetIdsOf(shown: ShownConfirmation): string[] {
+	return [
+		...[...shown.netEffect, ...shown.inputs, ...shown.outputs].map((row) => row.asset.value),
+		...shown.issuances.flatMap(({ asset, token, tokenSats }) =>
+			tokenSats.value === "0" ? [asset.value] : [asset.value, token.value],
+		),
+		...(shown.summary?.value ?? []).flatMap((part) => ("asset" in part ? [part.asset] : [])),
+	];
 }
 
 function intentText(parts: IntentPart[], assetOf: (id: string) => ShownAsset): string {

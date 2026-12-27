@@ -76,6 +76,8 @@ export const Default: Story = {
 		await expect(canvas.getByText("−0.00100036")).toBeVisible();
 		await expect(canvas.getByText("36 sats")).toBeVisible();
 		await expect(canvas.getByText(/input 2 covers only that input and output 2/)).toBeVisible();
+		await expect(canvas.getByText(LBTC)).toBeVisible();
+		await expect(canvas.getByText(TOKEN)).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: /sign and send/i }));
 		await expect(args.onConfirm).toHaveBeenCalled();
 	},
