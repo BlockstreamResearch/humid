@@ -5,7 +5,6 @@ import { UiButton } from "@/ui/UiButton/base";
 import { UiCollapsible, UiCollapsibleContent, UiCollapsibleTrigger } from "@/ui/UiCollapsible";
 import { UiField, UiFieldDescription, UiFieldGroup, UiFieldLabel } from "@/ui/UiField";
 import { UiInput } from "@/ui/UiInput/base";
-import { UiSwitch } from "@/ui/UiSwitch";
 import { UiTabs, UiTabsList, UiTabsTrigger } from "@/ui/UiTabs/base";
 
 import {
@@ -155,14 +154,6 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 					/>
 				</UiCollapsibleTrigger>
 				<UiCollapsibleContent className="flex flex-col gap-4">
-					<UiField orientation="horizontal">
-						<UiFieldLabel htmlFor="liquid-utxo-only">UTXO only</UiFieldLabel>
-						<UiSwitch
-							checked={backend.utxoOnly === true}
-							id="liquid-utxo-only"
-							onCheckedChange={(checked) => patchBackend({ utxoOnly: checked ? true : undefined })}
-						/>
-					</UiField>
 					<UiField>
 						<UiFieldLabel htmlFor="liquid-timeout">Timeout (seconds)</UiFieldLabel>
 						<UiInput
