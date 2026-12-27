@@ -1,1 +1,3 @@
-export const SMPLX_COMPILER_VERSION = "0.9.0";
+export const SMPLX_COMPILER_VERSION = "0.10.0";
+
+export const SMPLX_COMPILER_VERSIONS = [SMPLX_COMPILER_VERSION, "0.9.0"];

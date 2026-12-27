@@ -25,5 +25,4 @@ if (typeof start === "function") {
 	start();
 }
 
-export { bindings as smplx };
-export type { SmplxBindings };
+export const { elements: smplx, sdkVersion } = bindings;

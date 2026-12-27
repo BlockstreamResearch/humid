@@ -73,7 +73,7 @@ describe("what the document alone is refused for", () => {
 	});
 
 	test("a compiler other than the one this wallet ships", async () => {
-		const refusal = await refused(pay(), { compilerVersion: "0.7.1" });
+		const refusal = await refused(pay(), { compilerVersions: ["0.7.1"] });
 
 		expect(refusal.reject).toBe("foreign-compiler");
 	});

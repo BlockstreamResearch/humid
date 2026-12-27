@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { smplx } from "./smplxWasmForTests";
+import { sdkVersion, smplx } from "./smplxWasmForTests";
 
 const PROBE_SOURCE = "fn main() { assert!(jet::eq_32(witness::A, witness::B)); }";
 const PROBE_CMR = "43041b02608dc3ba245a2e3dc7aa5bc991fcf6c097c6a165a18e97a486461729";
 
 describe("smplx wasm module", () => {
 	test("reports the SDK version compiled into it", () => {
-		expect(smplx.sdkVersion()).toBe("0.3.0");
+		expect(sdkVersion()).toBe("0.4.1");
 	});
 
 	test("compiles a program to the same CMR as a native build", () => {
@@ -67,61 +67,61 @@ describe("transaction assembly", () => {
 		"0000000000000000000000000000000000000000";
 
 	test("starts empty", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		expect(builder.inputCount()).toBe(0);
-		expect(builder.outputCount()).toBe(0);
-		builder.free();
+		expect(dt.inputCount()).toBe(0);
+		expect(dt.outputCount()).toBe(0);
+		dt.free();
 	});
 
 	test("takes a wallet input as an outpoint plus the output it spends", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		builder.addInput(TXID, 0, TXOUT_HEX);
+		dt.addInput(TXID, 0, TXOUT_HEX);
 
-		expect(builder.inputCount()).toBe(1);
-		builder.free();
+		expect(dt.inputCount()).toBe(1);
+		dt.free();
 	});
 
 	test("takes an unblinded output", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		builder.addOutput(`0014${"00".repeat(20)}`, 50_000n, ASSET);
+		dt.addOutput(`0014${"00".repeat(20)}`, 50_000n, ASSET);
 
-		expect(builder.outputCount()).toBe(1);
-		builder.free();
+		expect(dt.outputCount()).toBe(1);
+		dt.free();
 	});
 
 	test("refuses a txid that is not one", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		expect(() => builder.addInput("nope", 0, TXOUT_HEX)).toThrow();
-		expect(builder.inputCount()).toBe(0);
-		builder.free();
+		expect(() => dt.addInput("nope", 0, TXOUT_HEX)).toThrow();
+		expect(dt.inputCount()).toBe(0);
+		dt.free();
 	});
 
 	test("refuses an output encoding it cannot parse", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		expect(() => builder.addInput(TXID, 0, "abcd")).toThrow();
-		expect(builder.inputCount()).toBe(0);
-		builder.free();
+		expect(() => dt.addInput(TXID, 0, "abcd")).toThrow();
+		expect(dt.inputCount()).toBe(0);
+		dt.free();
 	});
 
 	test("refuses an asset id that is not one", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		expect(() => builder.addOutput(`0014${"00".repeat(20)}`, 1n, "not-an-asset")).toThrow();
-		expect(builder.outputCount()).toBe(0);
-		builder.free();
+		expect(() => dt.addOutput(`0014${"00".repeat(20)}`, 1n, "not-an-asset")).toThrow();
+		expect(dt.outputCount()).toBe(0);
+		dt.free();
 	});
 
 	test("refuses an output script that is not hex, such as an address", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
-		expect(() => builder.addOutput("tex1p_derived", 1n, ASSET)).toThrow();
-		expect(builder.outputCount()).toBe(0);
-		builder.free();
+		expect(() => dt.addOutput("tex1p_derived", 1n, ASSET)).toThrow();
+		expect(dt.outputCount()).toBe(0);
+		dt.free();
 	});
 });
 
@@ -142,17 +142,10 @@ describe("a wallet input that creates an asset", () => {
 		"0000000000000000000000000000000000000000";
 
 	test("takes the outpoint, its output and what it mints, and reports the asset Liquid holds", () => {
-		const builder = new smplx.TransactionBuilder();
+		const dt = new smplx.DraftTransaction();
 
 		try {
-			const report = builder.addIssuanceInput(
-				ISSUED_FROM,
-				0,
-				TXOUT_HEX,
-				1000n,
-				0n,
-				ISSUER_CONTRACT,
-			);
+			const report = dt.addIssuanceInput(ISSUED_FROM, 0, TXOUT_HEX, 1000n, 0n, ISSUER_CONTRACT);
 
 			try {
 				expect(report.assetId).toBe(TETHER);
@@ -162,18 +155,18 @@ describe("a wallet input that creates an asset", () => {
 				report.free();
 			}
 
-			expect(builder.inputCount()).toBe(1);
+			expect(dt.inputCount()).toBe(1);
 		} finally {
-			builder.free();
+			dt.free();
 		}
 	});
 
 	test("reads the issuer contract production omits exactly as an all-zero one", () => {
 		const reportFor = (contract: string | undefined) => {
-			const builder = new smplx.TransactionBuilder();
+			const dt = new smplx.DraftTransaction();
 
 			try {
-				const report = builder.addIssuanceInput(ISSUED_FROM, 0, TXOUT_HEX, 1000n, 0n, contract);
+				const report = dt.addIssuanceInput(ISSUED_FROM, 0, TXOUT_HEX, 1000n, 0n, contract);
 
 				try {
 					return {
@@ -185,7 +178,7 @@ describe("a wallet input that creates an asset", () => {
 					report.free();
 				}
 			} finally {
-				builder.free();
+				dt.free();
 			}
 		};
 

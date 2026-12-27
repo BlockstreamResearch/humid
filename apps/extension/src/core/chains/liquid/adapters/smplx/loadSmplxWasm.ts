@@ -5,6 +5,8 @@ import smplxWasmUrl from "smplx-wasm/smplx_wasm_bg.wasm?url";
 
 export type SmplxWasmModule = typeof import("smplx-wasm");
 
+export type SmplxElements = SmplxWasmModule["elements"];
+
 type SmplxWasmBindings = SmplxWasmModule & {
 	__wbg_set_wasm: (exports: WebAssembly.Exports) => void;
 };

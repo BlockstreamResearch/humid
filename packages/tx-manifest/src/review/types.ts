@@ -121,7 +121,7 @@ export type ReviewDependencies = {
 		abi: ProgramAbiOf;
 		compile: CompileProgram;
 		scriptHashOf: ScriptHashOf;
-		version?: string;
+		versions?: string[];
 	};
 	estimateFee: EstimateFee;
 	wallet: {

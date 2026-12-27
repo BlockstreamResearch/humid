@@ -5,7 +5,7 @@ import { Manifest } from "./document/manifest";
 import { refuseUnsupported, satisfies } from "./document/refuse";
 import { Refusal } from "./refusal";
 
-const COMPILER_VERSION = "0.9.0";
+const COMPILER_VERSIONS = ["0.10.0", "0.9.0"];
 const EXAMPLES = ["dex", "last_will", "lending_v2", "lending_v3", "p2pk", "relay"];
 
 function example(name: string) {
@@ -28,7 +28,7 @@ function outcome(name: string) {
 	const { contractSources, manifest } = example(name);
 
 	return (
-		refuseUnsupported(manifest, { compilerVersion: COMPILER_VERSION, contractSources })?.reject ??
+		refuseUnsupported(manifest, { compilerVersions: COMPILER_VERSIONS, contractSources })?.reject ??
 		"read-in-full"
 	);
 }
@@ -67,12 +67,16 @@ describe("what a document is refused for", () => {
 		expect(refusal({ ...p2pk().raw, attestation_version: "1" })).toBe("document-fault");
 	});
 
-	test("a compiler other than the one this wallet ships", () => {
-		const { contractSources, manifest } = example("p2pk");
+	test("a compiler version none of the accepted ones satisfies", () => {
+		const { contractSources, raw } = p2pk();
+		const declaring = (version: string) =>
+			refuseUnsupported(Manifest.parse({ ...raw, simplicity_hl: { version } }), {
+				compilerVersions: COMPILER_VERSIONS,
+				contractSources,
+			})?.reject;
 
-		expect(refuseUnsupported(manifest, { compilerVersion: "0.7.1", contractSources })?.reject).toBe(
-			"foreign-compiler",
-		);
+		expect(declaring("0.10.0")).toBeUndefined();
+		expect(declaring("0.8.0")).toBe("foreign-compiler");
 	});
 
 	test("a contract source other than the one the document pins", () => {

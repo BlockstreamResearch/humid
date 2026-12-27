@@ -5,7 +5,7 @@ import {
 	createSmplxProgramCompiler,
 	createSmplxScriptHasher,
 } from "./compileProgramWithSmplx";
-import { SMPLX_COMPILER_VERSION } from "./compilerVersion";
+import { SMPLX_COMPILER_VERSIONS } from "./compilerVersion";
 import { loadSmplxWasm } from "./loadSmplxWasm";
 
 // Any valid key sizes a confidential output; fee estimates never sign.
@@ -13,32 +13,32 @@ const SIZING_BLINDING_KEY = "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d95
 
 export function smplxContractTools(load = loadSmplxWasm) {
 	return async (network: string): Promise<LiquidContractTools> => {
-		const smplx = await load();
+		const smplx = (await load()).elements;
 
 		return {
 			compiler: {
 				abi: createSmplxProgramAbi(smplx),
 				compile: createSmplxProgramCompiler(smplx),
 				scriptHashOf: createSmplxScriptHasher(smplx, network),
-				version: SMPLX_COMPILER_VERSION,
+				versions: SMPLX_COMPILER_VERSIONS,
 			},
 
 			estimateFee: (draft, feeRateSatsPerKvb, signingDerivationPath) =>
 				assembleReviewedTransaction(
 					draft,
 					{ blindingPublicKeyHex: SIZING_BLINDING_KEY, signingDerivationPath, smplx },
-					(builder) => smplx.Signer.estimateStrictFee(builder, network, feeRateSatsPerKvb),
+					(dt) => smplx.Wallet.estimateStrictFee(dt, network, feeRateSatsPerKvb),
 				),
 
 			sign(mnemonic, review, signingDerivationPath) {
-				const signer = new smplx.Signer(mnemonic, network);
+				const wallet = new smplx.Wallet(mnemonic, network);
 
 				try {
 					return assembleReviewedTransaction(
 						review,
-						{ blindingPublicKeyHex: signer.blindingPublicKey(), signingDerivationPath, smplx },
-						(builder) => {
-							const result = signer.finalizeStrictFee(builder, review.feeRateSatsPerKvb);
+						{ blindingPublicKeyHex: wallet.blindingPublicKey(), signingDerivationPath, smplx },
+						(dt) => {
+							const result = wallet.finalizeStrictFee(dt, review.feeRateSatsPerKvb);
 
 							try {
 								return { feeSats: result.feeSats, hex: result.hex, txid: result.txid };
@@ -48,7 +48,7 @@ export function smplxContractTools(load = loadSmplxWasm) {
 						},
 					);
 				} finally {
-					signer.free();
+					wallet.free();
 				}
 			},
 		};

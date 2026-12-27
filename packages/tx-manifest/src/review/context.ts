@@ -48,9 +48,9 @@ export class ReviewContext {
 	): { context: ReviewContext; scope: Scope } {
 		const manifest = Manifest.parse(request.manifest);
 		const unsupported = refuseUnsupported(manifest, {
-			...(dependencies.compiler.version === undefined
+			...(dependencies.compiler.versions === undefined
 				? {}
-				: { compilerVersion: dependencies.compiler.version }),
+				: { compilerVersions: dependencies.compiler.versions }),
 			contractSources: request.contractSources,
 		});
 

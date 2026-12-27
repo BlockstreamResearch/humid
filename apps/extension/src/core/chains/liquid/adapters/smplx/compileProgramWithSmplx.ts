@@ -1,14 +1,12 @@
 import type { ReviewDependencies } from "@humid/tx-manifest";
 
-import type { SmplxWasmModule } from "./loadSmplxWasm";
+import type { SmplxElements } from "./loadSmplxWasm";
 
 type CompileProgram = ReviewDependencies["compiler"]["compile"];
 type ProgramAbiOf = ReviewDependencies["compiler"]["abi"];
 type ScriptHashOf = ReviewDependencies["compiler"]["scriptHashOf"];
 
-export function createSmplxProgramCompiler(
-	smplx: Pick<SmplxWasmModule, "Program">,
-): CompileProgram {
+export function createSmplxProgramCompiler(smplx: Pick<SmplxElements, "Program">): CompileProgram {
 	return ({ argumentsJson, extraLeavesJson, includeDebugSymbols, network, source }) => {
 		const program = new smplx.Program(source, argumentsJson, extraLeavesJson, includeDebugSymbols);
 
@@ -26,7 +24,7 @@ export function createSmplxProgramCompiler(
 }
 
 export function createSmplxScriptHasher(
-	smplx: Pick<SmplxWasmModule, "Program">,
+	smplx: Pick<SmplxElements, "Program">,
 	network: string,
 ): ScriptHashOf {
 	return ({ argumentsJson, extraLeavesJson, includeDebugSymbols, source }) => {
@@ -40,7 +38,7 @@ export function createSmplxScriptHasher(
 	};
 }
 
-export function createSmplxProgramAbi(smplx: Pick<SmplxWasmModule, "Program">): ProgramAbiOf {
+export function createSmplxProgramAbi(smplx: Pick<SmplxElements, "Program">): ProgramAbiOf {
 	return (source) => {
 		const answered: unknown = JSON.parse(smplx.Program.abi(source));
 		const { parameters, witnesses } = (answered ?? {}) as Record<string, unknown>;
