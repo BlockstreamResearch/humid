@@ -14,26 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
-      # The root workspace has `lwk_wasm` as a local file dependency, but the web app does
-      # not import it. Create the package path so Bun can link the workspace without
-      # checking out/building the lwk submodule.
-      - name: Prepare unused lwk_wasm dependency
+      # Neither wasm package is used here, so stubs let `bun install` resolve them.
+      - name: Stub the wasm packages
         run: |
-          mkdir -p lwk/lwk_wasm/pkg
+          mkdir -p lwk/lwk_wasm/pkg smplx/crates/wasm/pkg
           printf '{"name":"lwk_wasm","version":"0.0.0","type":"module"}\n' > lwk/lwk_wasm/pkg/package.json
-
-      # Same again for `smplx-wasm`, added for the manifest runtime the extension ships and
-      # likewise not imported by the web app. This checkout has no submodules, so without a
-      # package at that path `bun install` cannot resolve the workspace and the deploy fails
-      # on a dependency nothing here builds with.
-      - name: Prepare unused smplx-wasm dependency
-        run: |
-          mkdir -p smplx/crates/wasm/pkg
           printf '{"name":"smplx-wasm","version":"0.0.0","type":"module"}\n' > smplx/crates/wasm/pkg/package.json
 
       - name: Install dependencies
@@ -45,7 +35,7 @@ jobs:
         run: bun run web:build
 
       - name: Deploy to Netlify
-        uses: nwtgck/actions-netlify@4cbaf4c08f1a7bfa537d6113472ef4424e4eb654 # v3.0.0
+        uses: nwtgck/actions-netlify@d22a32a27c918fe470bbc562e984f80ec48c2668 # v4.0.0
         timeout-minutes: 1
         with:
           publish-dir: ./apps/web/dist

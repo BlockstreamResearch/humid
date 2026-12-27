@@ -1,20 +1,17 @@
 name: Build Extension
 
-# Manual only. Trigger from the Actions tab → "Run workflow", and pick the branch or tag
-# to build from with the ref selector (the standard workflow_dispatch "Use workflow from"
-# dropdown). The chosen ref is what gets checked out and built.
 on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "lwk_wasm build profile (release = small optimized wasm; dev = faster build, large wasm)"
+        description: "lwk_wasm build profile"
         type: choice
         options:
           - release
           - dev
         default: release
       publish_release:
-        description: "Also publish a GitHub Release with the built extension attached (only takes effect when run on a tag)"
+        description: "Publish a draft GitHub Release with the extension (tags only)"
         type: boolean
         default: false
 
@@ -26,23 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (with the lwk and smplx submodules)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
 
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
-      # No caches here: a release builds everything from source, so nothing another run
-      # wrote into a cache can reach what ships.
+      # No caches, so nothing from another run reaches what ships.
       - name: Build lwk_wasm
         uses: ./.github/actions/build-lwk-wasm
         with:
           cache: "false"
           profile: ${{ inputs.profile }}
 
-      # The manifest runtime compiles Simplicity programs and assembles transactions with
-      # this module, so the extension does not build without the package either.
       - name: Build smplx_wasm
         uses: ./.github/actions/build-smplx-wasm
         with:
@@ -57,17 +51,14 @@ jobs:
         run: bun run build
 
       - name: Upload extension artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: humid-extension-${{ github.ref_name }}
           path: apps/extension/dist
           if-no-files-found: error
           retention-days: 14
 
-  # Optional, manual-only: attach the built extension to a GitHub Release for the tag.
-  # Runs only when `publish_release` is checked AND the workflow was dispatched on a tag
-  # (a Release must target a tag); otherwise this job is skipped. Published as a DRAFT so
-  # it can be reviewed before going public.
+  # Draft release with the built extension, only when dispatched on a tag.
   release:
     needs: build
     if: ${{ inputs.publish_release && github.ref_type == 'tag' }}
@@ -76,19 +67,21 @@ jobs:
       contents: write
     steps:
       - name: Download the built extension
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: humid-extension-${{ github.ref_name }}
           path: apps/extension/dist
 
       - name: Zip the extension
-        run: cd apps/extension/dist && zip -r "../../../humid-extension-${{ github.ref_name }}.zip" .
+        env:
+          ARCHIVE: ${{ github.workspace }}/humid-extension-${{ github.ref_name }}.zip
+        run: cd apps/extension/dist && zip -r "$ARCHIVE" .
 
       - name: Publish GitHub Release (draft)
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ github.ref_name }}
-          name: humid ${{ github.ref_name }}
+          name: Humid ${{ github.ref_name }}
           draft: true
           files: humid-extension-${{ github.ref_name }}.zip
           fail_on_unmatched_files: true

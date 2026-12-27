@@ -1,14 +1,10 @@
 name: Install dependencies
 description: >-
-  Install the workspace dependencies with the frozen lockfile. Requires Bun to be set
-  up first (see the setup-bun action) and the lwk_wasm/pkg to already be built (see the
-  build-lwk-wasm action) — the `lwk_wasm` package is a local `file:` dependency.
+  Run `bun install --frozen-lockfile`. Needs Bun and both WASM packages built first.
 
 inputs:
   cache:
-    description: >-
-      Set to "false" to skip the cache and install from scratch. Release and deploy jobs
-      do this, so nothing they ship comes from a cache.
+    description: Set to "false" to install without a cache.
     default: "true"
 
 runs:
@@ -17,7 +13,7 @@ runs:
     - name: Restore Bun install cache
       id: bun-cache
       if: inputs.cache == 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
         key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
@@ -30,7 +26,7 @@ runs:
 
     - name: Save Bun install cache
       if: inputs.cache == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
         key: ${{ steps.bun-cache.outputs.cache-primary-key }}
