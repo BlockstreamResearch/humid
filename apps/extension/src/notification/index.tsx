@@ -4,15 +4,12 @@ import { initPegasusTransport } from "@webext-pegasus/transport/popup";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
-import "@/localization";
-
 import "./notification.css";
 
 import type { PegasusMsgProtocolMap } from "@/background";
 import { AppErrorBoundary } from "@/common/AppErrorBoundary";
 import { ConfirmProvider } from "@/common/Confirmation";
 import { PreparingConfirmation } from "@/common/Confirmation/PreparingConfirmation";
-import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { processCtConfirmationRenderer } from "@/core/chains/liquid/application/methods/processConfidentialTransaction/ProcessCtConfirmation";
 import { sendTransferConfirmationRenderer } from "@/core/chains/liquid/application/methods/sendTransfer/SendTransferConfirmation";
 import { signIdentityConfirmationRenderer } from "@/core/chains/liquid/application/methods/signIdentity/SignIdentityConfirmation";
@@ -22,12 +19,14 @@ import { dappAddChainConfirmationRenderer } from "@/core/extension-background/da
 import { dappConnectConfirmationRenderer } from "@/core/extension-background/dapp-authorization/DappConnectConfirmation";
 import { dappSwitchChainConfirmationRenderer } from "@/core/extension-background/dapp-authorization/DappSwitchChainConfirmation";
 import { initGlobalErrorReporting } from "@/core/report";
+import { followSystemTheme } from "@/helpers/theme";
 import { unlockConfirmationRenderer } from "@/routes/LocalAuth/unlockConfirmationRenderer";
 
 import ActionsHandler from "./ActionsHandler";
 
 initPegasusTransport();
 initGlobalErrorReporting();
+followSystemTheme();
 
 const messageBus = definePegasusMessageBus<PegasusMsgProtocolMap>();
 const queryClient = new QueryClient();
@@ -52,13 +51,11 @@ const confirmationRenderers = [
 createRoot(rootElement).render(
 	<React.StrictMode>
 		<AppErrorBoundary>
-			<ThemeProvider>
-				<QueryClientProvider client={queryClient}>
-					<ConfirmProvider renderers={confirmationRenderers} idle={<PreparingConfirmation />}>
-						<ActionsHandler messageBus={messageBus} />
-					</ConfirmProvider>
-				</QueryClientProvider>
-			</ThemeProvider>
+			<QueryClientProvider client={queryClient}>
+				<ConfirmProvider renderers={confirmationRenderers} idle={<PreparingConfirmation />}>
+					<ActionsHandler messageBus={messageBus} />
+				</ConfirmProvider>
+			</QueryClientProvider>
 		</AppErrorBoundary>
 	</React.StrictMode>,
 );

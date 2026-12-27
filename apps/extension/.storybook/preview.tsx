@@ -10,8 +10,6 @@ import {
 } from "@tanstack/react-router";
 import { type ComponentType, useEffect, useState } from "react";
 
-import { ThemeProviderContext } from "@/contexts/ThemeProvider";
-
 import { configureVaultMock, resetVaultMock, type VaultMockConfig } from "./mocks/vault";
 
 // Stub routes, so <Link> and <Navigate> resolve in isolation.
@@ -97,11 +95,7 @@ const withTheme: Decorator = (Story, context) => {
 		root.style.colorScheme = theme;
 	}, [theme]);
 
-	return (
-		<ThemeProviderContext value={{ theme, systemTheme: theme, setTheme: () => {} }}>
-			<Story />
-		</ThemeProviderContext>
-	);
+	return <Story />;
 };
 
 const withVault: Decorator = (Story, context) => {

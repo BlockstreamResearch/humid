@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useCallback, useEffect } from "react";
 import { type ExternalToast, toast, Toaster as Sonner } from "sonner";
 
-import { useTheme } from "@/contexts/ThemeProvider";
 import { emitter } from "@/core/event-bus";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
@@ -42,8 +41,6 @@ const isToastPayloadWithCustomChildren = (
 };
 
 export const UiToaster = ({ ...props }: ToasterProps) => {
-	const { theme = "system" } = useTheme();
-
 	const showSuccessToast = useCallback((payload: DefaultToastPayload) => {
 		if (isToastPayloadWithCustomChildren(payload)) {
 			toast(payload.children, payload.opts);
@@ -116,7 +113,7 @@ export const UiToaster = ({ ...props }: ToasterProps) => {
 
 	return (
 		<Sonner
-			theme={theme as ToasterProps["theme"]}
+			theme="system"
 			className="toaster group"
 			icons={{
 				success: <HugeiconsIcon icon={CircleCheck} className="size-4" />,

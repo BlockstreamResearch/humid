@@ -13,7 +13,5 @@ pre-commit:
       run: bun run typecheck:packages
     typecheck-web:
       run: bun run web:typecheck
-    validate-i18n:
-      run: bun run validate:i18n
     format:
       run: bun run format:check

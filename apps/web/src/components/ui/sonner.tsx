@@ -1,14 +1,10 @@
 import type { CSSProperties } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-import { useTheme } from "@/components/theme-provider";
-
 function Toaster({ ...props }: ToasterProps) {
-	const { theme } = useTheme();
-
 	return (
 		<Sonner
-			theme={theme}
+			theme="system"
 			className="toaster group"
 			position="bottom-center"
 			style={

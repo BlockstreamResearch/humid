@@ -1,9 +1,5 @@
 import dayjs from "dayjs";
 
-export function setDayjsLocale(locale: string) {
-	dayjs.locale(locale);
-}
-
 export function handleTimestamp(timestamp: number) {
 	const nowMs = dayjs().valueOf();
 

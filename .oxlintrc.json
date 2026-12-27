@@ -9,7 +9,7 @@
 	"rules": {
 		"react/react-in-jsx-scope": "off",
 		"eslint/no-console": ["warn", { "allow": ["warn", "error"] }],
-		"import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "@/localization"] }],
+		"import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
 		"oxc/no-map-spread": "off"
 	},
 	"overrides": [
@@ -55,7 +55,6 @@
 		"**/dist/**",
 		"node_modules/**",
 		"apps/extension/public/**",
-		"apps/extension/src/localization/**",
 		"apps/extension/src/ui/UiBreadcrumb.tsx",
 		"apps/extension/src/ui/UiButtonGroup.tsx",
 		"apps/extension/src/ui/UiCalendar/**",
