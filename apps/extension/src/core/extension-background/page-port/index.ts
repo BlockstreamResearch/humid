@@ -8,13 +8,13 @@ import { PAGE_PORT_NAME, parsePageRequest, type WalletReply } from "./protocol";
 export type PageRequestHandler = (params: unknown, origin: string) => Promise<unknown>;
 
 export type PagePorts = {
-	/** Sends a wallet event to every connected page. */
-	emit: (event: string, payload: unknown) => void;
+	/** Sends a wallet event to every open page of the given origins. */
+	emit: (event: string, payload: unknown, origins: ReadonlySet<string>) => void;
 };
 
 /** A port belongs to one document, so its origin is read once from the browser's sender record. */
 export function servePagePorts(handlers: Promise<Record<string, PageRequestHandler>>): PagePorts {
-	const ports = new Set<Runtime.Port>();
+	const ports = new Map<Runtime.Port, string>();
 
 	browser.runtime.onConnect.addListener((port) => {
 		if (port.name !== PAGE_PORT_NAME) return;
@@ -22,7 +22,7 @@ export function servePagePorts(handlers: Promise<Record<string, PageRequestHandl
 		const origin = originOf(port.sender);
 
 		if (origin !== null) {
-			ports.add(port);
+			ports.set(port, origin);
 			port.onDisconnect.addListener(() => ports.delete(port));
 		}
 
@@ -51,8 +51,10 @@ export function servePagePorts(handlers: Promise<Record<string, PageRequestHandl
 	});
 
 	return {
-		emit(event, payload) {
-			for (const port of ports) post(port, { event, payload });
+		emit(event, payload, origins) {
+			for (const [port, origin] of ports) {
+				if (origins.has(origin)) post(port, { event, payload });
+			}
 		},
 	};
 }

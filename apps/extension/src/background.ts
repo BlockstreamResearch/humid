@@ -2,6 +2,7 @@ import browser from "webextension-polyfill";
 
 import { createAccountRegistry } from "@/core/accounts/application/account-registry";
 import type { AccountModelState } from "@/core/accounts/application/account-registry/model/account-model";
+import { connectedDappOrigins } from "@/core/accounts/application/account-registry/operations/connectedDappOrigins";
 import { createLiquidBackground } from "@/core/chains/liquid/background";
 import { createLiquidChainGroup } from "@/core/chains/liquid/createLiquidChainGroup";
 import { createConfirmationResponder } from "@/core/extension-background/confirmations";
@@ -77,7 +78,13 @@ const init = async () => {
 	let servePages!: (handlers: Record<string, PageRequestHandler>) => void;
 	const pages = servePagePorts(new Promise((resolve) => (servePages = resolve)));
 
-	initWalletEventBroadcaster(pages);
+	const walletEvents = initWalletEventBroadcaster(pages, () => {
+		const accountModel = getAccountModel();
+
+		return accountModel && connectedDappOrigins(accountModel);
+	});
+
+	walletVaultBackground.keyManager.onStateChange(() => walletEvents.refresh());
 
 	await authStore.backendReady();
 

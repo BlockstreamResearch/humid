@@ -18,3 +18,7 @@ export type DappSessionRecord = {
 	scope: DappSessionScope;
 	updatedAt: TimestampMs;
 };
+
+export function isLiveDappSession(session: DappSessionRecord, now: number): boolean {
+	return session.expiresAt === undefined || session.expiresAt > now;
+}

@@ -163,11 +163,11 @@ export function createAccountsInternalHandlers(deps: AccountsRuntimeDeps): Reque
 
 			await deps.purgeAccountPortfolio(accountGroupId);
 
-			emitWalletEvent("accountsChanged");
-			emitWalletEvent(LIQUID_WALLET_DESCRIPTOR_CHANGED_EVENT);
 			if (Object.keys(next.accountModel.dappSessions).length < sessionsBefore) {
 				emitWalletEvent("wallet_sessionChanged");
 			}
+			emitWalletEvent("accountsChanged");
+			emitWalletEvent(LIQUID_WALLET_DESCRIPTOR_CHANGED_EVENT);
 
 			return readAccountsState(next.accountModel);
 		},
@@ -193,11 +193,11 @@ export function createAccountsInternalHandlers(deps: AccountsRuntimeDeps): Reque
 				removedAccountGroupIds.map((accountGroupId) => deps.purgeAccountPortfolio(accountGroupId)),
 			);
 
-			emitWalletEvent("accountsChanged");
-			emitWalletEvent(LIQUID_WALLET_DESCRIPTOR_CHANGED_EVENT);
 			if (Object.keys(next.accountModel.dappSessions).length < sessionsBefore) {
 				emitWalletEvent("wallet_sessionChanged");
 			}
+			emitWalletEvent("accountsChanged");
+			emitWalletEvent(LIQUID_WALLET_DESCRIPTOR_CHANGED_EVENT);
 
 			return readAccountsState(next.accountModel);
 		},

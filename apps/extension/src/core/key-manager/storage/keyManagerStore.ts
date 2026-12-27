@@ -13,10 +13,22 @@ const keyManagerJsonStore = createSecureJsonStore<KeyManagerState>({
 
 let unlockedKeyManagerState: KeyManagerState | null = null;
 
+const stateListeners = new Set<() => void>();
+
+function onStateChange(listener: () => void): void {
+	stateListeners.add(listener);
+}
+
+function replaceUnlockedState(state: KeyManagerState): void {
+	unlockedKeyManagerState = state;
+
+	for (const listener of stateListeners) listener();
+}
+
 async function loadUnlockedState(storage?: SecureVaultStorage): Promise<KeyManagerState> {
 	const state = await keyManagerJsonStore.require(storage);
 
-	unlockedKeyManagerState = state;
+	replaceUnlockedState(state);
 
 	return state;
 }
@@ -26,7 +38,7 @@ async function setUnlockedState(
 	storage?: SecureVaultStorage,
 ): Promise<KeyManagerState> {
 	await keyManagerJsonStore.set(state, storage);
-	unlockedKeyManagerState = state;
+	replaceUnlockedState(state);
 
 	return state;
 }
@@ -64,7 +76,7 @@ async function updateUnlockedState(
 		await keyManagerJsonStore.set(updatedState);
 
 		// A lock during the write stays a lock.
-		if (unlockedKeyManagerState === currentState) unlockedKeyManagerState = updatedState;
+		if (unlockedKeyManagerState === currentState) replaceUnlockedState(updatedState);
 
 		return updatedState;
 	});
@@ -83,6 +95,7 @@ export const keyManagerStore = {
 	getCachedState,
 	getUnlockedState,
 	loadUnlockedState,
+	onStateChange,
 	setUnlockedState,
 	updateUnlockedState,
 };

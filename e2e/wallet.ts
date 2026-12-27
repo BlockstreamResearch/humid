@@ -49,6 +49,16 @@ export class Wallet {
 		await page.close();
 	}
 
+	async disconnectDapp(host: string): Promise<void> {
+		const page = await this.#context.newPage();
+
+		await page.goto(`chrome-extension://${this.#extensionId}/src/popup.html?tab#/app`);
+		await page.getByRole("button", { name: "Connected dapps" }).click();
+		await page.getByRole("button", { name: `Disconnect ${host}` }).click();
+		await expect(page.getByRole("button", { name: `Disconnect ${host}` })).toBeHidden();
+		await page.close();
+	}
+
 	async nextConfirmation(): Promise<Confirmation> {
 		for (;;) {
 			const page = await this.#context.waitForEvent("page", { timeout: 60_000 });
