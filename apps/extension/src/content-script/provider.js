@@ -49,10 +49,7 @@ const provider = {
 	},
 };
 
-/**
- * Rebuilds an Error from the wire payload `{ message, code, data }`, so a dapp can classify the
- * failure, e.g. read `data.reason === "user_rejected"` to avoid retrying a declined confirmation.
- */
+/** Rebuilds an Error from the wire payload `{ message, code, data }`. */
 function toError(payload) {
 	if (payload && typeof payload === "object") {
 		const error = new Error(payload.message ?? "Request failed");

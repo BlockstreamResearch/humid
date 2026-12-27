@@ -34,7 +34,7 @@ export function ConnectionCard() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Humid Liquid Wallet RPC — debug dashboard</CardTitle>
+				<CardTitle>Humid Liquid Wallet RPC - debug dashboard</CardTitle>
 				<CardDescription>
 					Injected window.humid, CAIP-25/27. Every authorized method is callable. Reads run without
 					a prompt when humid_methodPolicy allows; signing and sending always prompt (decline yields

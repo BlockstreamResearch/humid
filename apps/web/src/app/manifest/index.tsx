@@ -72,7 +72,7 @@ export default function ManifestRunner() {
 				<CardHeader>
 					<CardTitle>Process a confidential transaction</CardTitle>
 					<CardDescription>
-						Select a JSON file or paste JSON holding a processConfidentialTransaction request —
+						Select a JSON file or paste JSON holding a processConfidentialTransaction request -
 						action, manifest, contractSources, and optionally params, state, instance and broadcast.
 						It is sent to the Humid extension as-is, and the wallet asks for confirmation before
 						anything is signed.
@@ -193,8 +193,8 @@ function RequestCard({
 					<dt className="text-muted-foreground">Broadcast</dt>
 					<dd>
 						{request.broadcast
-							? "yes — the wallet sends it to the network"
-							: "no — the signed transaction comes back unsent"}
+							? "yes - the wallet sends it to the network"
+							: "no - the signed transaction comes back unsent"}
 					</dd>
 
 					<dt className="text-muted-foreground">Contract sources</dt>

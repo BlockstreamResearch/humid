@@ -47,7 +47,7 @@ const UNENCODABLE: Record<string, string> = {
 };
 
 const NO_WIDTH =
-	"a value of this type carries no width, and the compiler needs an exact one — the same " +
+	"a value of this type carries no width, and the compiler needs an exact one - the same " +
 	"bytes at two widths are two different programs";
 
 const BOOLEANS: Record<string, boolean> = { "0": false, "1": true, false: false, true: true };

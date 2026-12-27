@@ -9,9 +9,9 @@ import "@/localization";
 import "./notification.css";
 
 import type { PegasusMsgProtocolMap } from "@/background";
+import { AppErrorBoundary } from "@/common/AppErrorBoundary";
 import { ConfirmProvider } from "@/common/Confirmation";
 import { PreparingConfirmation } from "@/common/Confirmation/PreparingConfirmation";
-import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { processCtConfirmationRenderer } from "@/core/chains/liquid/application/methods/processConfidentialTransaction/ProcessCtConfirmation";
 import { sendTransferConfirmationRenderer } from "@/core/chains/liquid/application/methods/sendTransfer/SendTransferConfirmation";

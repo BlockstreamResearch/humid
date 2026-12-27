@@ -141,7 +141,7 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 					Add header
 				</UiButton>
 				<UiFieldDescription>
-					Sent on every request — use for servers that require an API key (e.g.{" "}
+					Sent with every request, for servers that require an API key (such as{" "}
 					<code>Authorization</code> or <code>x-api-key</code>).
 				</UiFieldDescription>
 			</UiField>

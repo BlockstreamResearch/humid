@@ -12,10 +12,7 @@ export type PagePorts = {
 	emit: (event: string, payload: unknown) => void;
 };
 
-/**
- * Serves dapp requests on ports opened by the content script. A port belongs to one document, so its
- * origin is read once from the browser's own sender record and cannot be swapped mid-request.
- */
+/** A port belongs to one document, so its origin is read once from the browser's sender record. */
 export function servePagePorts(handlers: Promise<Record<string, PageRequestHandler>>): PagePorts {
 	const ports = new Set<Runtime.Port>();
 

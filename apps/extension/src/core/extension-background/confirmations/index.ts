@@ -77,8 +77,7 @@ export function createConfirmationResponder(
 		};
 
 		try {
-			// The clock runs while the review is prepared too, so a review that never returns
-			// cannot hold up the approvals queued after the review.
+			// Covers preparing the review too, so a review that never returns cannot hold up the queue.
 			timeout = setTimeout(() => entry.settle({ approved: false }), CONFIRMATION_TIMEOUT_MS);
 			windowId = await openNotification();
 			if (entry.settled) return;
@@ -106,8 +105,7 @@ export function createConfirmationResponder(
 					entry.settle(response.data ?? { approved: false });
 				},
 			);
-			// The popup handler only returns after the user decides, so it cannot gate the queue:
-			// timeouts, unlocks elsewhere and cancellation settle the entry without the popup.
+			// Not awaited: a timeout, an unlock elsewhere or a cancellation settles without the popup.
 			messageBus
 				.sendMessage(MsgProtocolRequestMethods.RequestConfirmation, { id, data: request }, "popup")
 				.catch(entry.fail);

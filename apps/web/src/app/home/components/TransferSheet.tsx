@@ -78,7 +78,7 @@ export function TransferSheet({ open, onOpenChange }: OverlayProps) {
 					<SheetDescription>
 						{step === "form"
 							? "The wallet builds, confirms, and broadcasts the transfer."
-							: "Review the details — the wallet will ask you to confirm."}
+							: "Review the details - the wallet will ask you to confirm."}
 					</SheetDescription>
 				</SheetHeader>
 

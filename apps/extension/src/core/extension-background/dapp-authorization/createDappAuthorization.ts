@@ -259,7 +259,6 @@ export function createDappAuthorization(
 
 		await updateAccountModel((model) => revokeInjectedSessionsForOrigin(registry, model, origin));
 
-		// Session gone. On the global injected bus we can't safely raise a per-origin `disconnect`
 		emitWalletEvent("wallet_sessionChanged");
 
 		return { revoked: true };
@@ -368,7 +367,6 @@ export function createDappAuthorization(
 		return { chainId: await commit() };
 	};
 
-	// wallet_switchChain: a PER-CONNECTION scope expansion (no global wallet-wide effect). Injected
 	const switchChain = async ({
 		origin,
 		params,

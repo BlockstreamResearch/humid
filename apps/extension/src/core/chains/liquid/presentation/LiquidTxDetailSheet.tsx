@@ -46,7 +46,7 @@ export function LiquidTxDetailSheet({
 						{ label: "Date", value: item.date },
 						{
 							label: "Network fee",
-							value: item.fee === null ? "—" : `${formatUnits(item.fee, L_BTC_DECIMALS)} L-BTC`,
+							value: item.fee === null ? "-" : `${formatUnits(item.fee, L_BTC_DECIMALS)} L-BTC`,
 						},
 					],
 					status: <LiquidTxStatusBadge status={item.status} />,

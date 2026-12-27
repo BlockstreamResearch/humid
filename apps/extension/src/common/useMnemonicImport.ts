@@ -35,7 +35,6 @@ export function useMnemonicImport(initial: string) {
 		initial ? keyManagerSecretMaterial.splitMnemonicWords(initial) : createEmptyWords(),
 	);
 	const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-	const focusedIndexRef = useRef(0);
 
 	const fillWords = useCallback((text: string, startIndex: number, overwrite: boolean) => {
 		const pastedWords = keyManagerSecretMaterial.splitMnemonicWords(text);
@@ -75,9 +74,6 @@ export function useMnemonicImport(initial: string) {
 				setWords((current) =>
 					current.map((word, wordIndex) => (wordIndex === index ? value : word)),
 				);
-			},
-			onFocus: () => {
-				focusedIndexRef.current = index;
 			},
 			onPaste: (event: ClipboardEvent<HTMLInputElement>) => {
 				event.preventDefault();

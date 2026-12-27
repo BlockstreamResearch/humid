@@ -98,11 +98,7 @@ export type LiquidUtxoSnapshot = {
 	vout: number;
 };
 
-/**
- * A wallet output the contract flow may fund from, with what the signing module needs.
- *
- * This never leaves the wallet. `LiquidUTXO` is what a dapp is answered with.
- */
+/** A wallet output with its blinding secrets and key path. Never sent to a dapp. */
 export type LiquidFundingUtxo = LiquidUTXO & {
 	blindingSecrets?: LiquidBlindingSecrets;
 	derivationPath?: string;

@@ -37,7 +37,7 @@ export function ProcessCtCard() {
 				  pubkey.trim().startsWith("tex1") ||
 				  pubkey.trim().startsWith("lq1") ||
 				  pubkey.trim().startsWith("ex1")
-				? "That is an address, not a key. Receive → Explicit shows both — this field wants the second one."
+				? "That is an address, not a key. Receive → Explicit shows both - this field wants the second one."
 				: `Not an x-only public key: ${pubkey.trim().length} characters, and 64 hexadecimal ones are needed.`;
 
 	const params = {
@@ -60,8 +60,8 @@ export function ProcessCtCard() {
 			<SelectField
 				label={
 					spending
-						? "Action — Receive spends a p2pk output back to the wallet"
-						: "Action — Pay locks funds into a p2pk output"
+						? "Action - Receive spends a p2pk output back to the wallet"
+						: "Action - Pay locks funds into a p2pk output"
 				}
 				onValueChange={setAction}
 				options={ACTIONS}
@@ -69,7 +69,7 @@ export function ProcessCtCard() {
 			/>
 
 			<TextField
-				label="Recipient x-only public key — for a spendable output, the wallet's own contract key"
+				label="Recipient x-only public key - for a spendable output, the wallet's own contract key"
 				onChange={setPubkey}
 				placeholder="79be667e…"
 				value={pubkey}
@@ -81,7 +81,7 @@ export function ProcessCtCard() {
 
 			{spending ? (
 				<TextAreaField
-					label='State file — which program outputs exist: {"utxos":[{"utxo_type":"p2pk_output","txid":"…","vout":0}]}'
+					label='State file - which program outputs exist: {"utxos":[{"utxo_type":"p2pk_output","txid":"…","vout":0}]}'
 					onChange={setStateFile}
 					value={stateFile}
 				/>
@@ -91,7 +91,7 @@ export function ProcessCtCard() {
 
 			<CheckboxField
 				checked={broadcast}
-				label="Broadcast — leave off to get the signed transaction back unsent"
+				label="Broadcast - leave off to get the signed transaction back unsent"
 				onChange={setBroadcast}
 			/>
 

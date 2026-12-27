@@ -93,7 +93,6 @@ async function applyRevoke(
 
 	if (!outcome.revoked) return;
 
-	// are global injected broadcasts — each dapp re-queries its own origin-scoped session to derive its
 	emitWalletEvent("accountsChanged");
 	if (outcome.sessionRemoved) emitWalletEvent("wallet_sessionChanged");
 }
@@ -116,7 +115,6 @@ async function applySetPolicy(
 		return result.accountModel;
 	});
 
-	// session (wallet_getSession) and picks up the new silent-vs-prompt set. Injected global broadcast.
 	if (updated) emitWalletEvent("wallet_sessionChanged");
 }
 

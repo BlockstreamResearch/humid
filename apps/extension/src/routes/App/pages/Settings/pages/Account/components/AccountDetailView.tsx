@@ -160,7 +160,7 @@ export function AccountDetailView({
 						<UiDialogDescription>
 							This permanently removes every account under this wallet and erases its recovery
 							phrase from this device. You can only restore access by re-importing the recovery
-							phrase — make sure you have it saved.
+							phrase, so make sure the phrase is saved.
 						</UiDialogDescription>
 					</UiDialogHeader>
 					{forgetError ? <p className="text-destructive text-sm">{forgetError}</p> : null}

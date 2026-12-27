@@ -18,14 +18,14 @@ export function BalanceSummary({
 		return (
 			<div className="flex flex-col items-center gap-2 py-6">
 				<div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full text-xl">
-					—
+					-
 				</div>
 				{isSyncing ? (
 					<p className="text-muted-foreground flex items-center gap-1.5 text-sm">
 						<UiSpinner className="size-3.5" /> Syncing…
 					</p>
 				) : error ? (
-					<p className="text-destructive text-sm">Couldn't sync — retrying…</p>
+					<p className="text-destructive text-sm">Couldn't sync. Retrying…</p>
 				) : (
 					<p className="text-muted-foreground text-sm">No assets yet</p>
 				)}

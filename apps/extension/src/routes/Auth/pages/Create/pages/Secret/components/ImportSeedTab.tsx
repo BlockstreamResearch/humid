@@ -2,11 +2,11 @@ import { ClipboardPasteIcon, EraserIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 
+import { useMnemonicImport } from "@/common/useMnemonicImport";
 import { logger } from "@/core/logger";
 import { UiButton } from "@/ui/UiButton/base";
 
 import { useAuthCreateContext } from "../../../index";
-import { useMnemonicImport } from "../hooks/useMnemonicImport";
 import { MnemonicInputGrid } from "./MnemonicGrid";
 
 export function ImportSeedTab({ onComplete }: { onComplete: (mnemonic: string) => void }) {

@@ -14,8 +14,7 @@ import { ThemeProviderContext } from "@/contexts/ThemeProvider";
 
 import { configureVaultMock, resetVaultMock, type VaultMockConfig } from "./mocks/vault";
 
-// Routes referenced by the pages. Registering them as stubs lets <Link> build
-// hrefs and <Navigate> resolve without crashing in isolation.
+// Stub routes, so <Link> and <Navigate> resolve in isolation.
 const KNOWN_PATHS = [
 	"/app",
 	"/app/settings",

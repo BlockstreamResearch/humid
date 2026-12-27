@@ -17,17 +17,7 @@ function chainsForScope(scope: { accounts: string[]; chains?: string[] }): strin
 	return [...new Set(scope.accounts.map((account) => account.split(":").slice(0, 2).join(":")))];
 }
 
-/**
- * Emit a wallet provider event to every active WalletConnect session that negotiated the event. Unlike the
- * global injected broadcast bus, WalletConnect is point-to-point, so each session receives its own
- * chain-scoped payload: `chainChanged` carries the new chain id; `accountsChanged` carries the
- * session's authorized accounts for the chain (an empty list while the wallet is locked — the wallet
- * serves nothing then). No-op until the WalletConnect client is up. Best-effort per session; a failed
- * emit is swallowed so one dead session can't block the others (or the state change that triggered it).
- *
- * v1 does not reorder `accountsChanged` by the wallet's selected account (Model B); a WalletConnect
- * dapp sees its fixed authorized set. Reordering is a follow-up.
- */
+/** Best effort: a session that fails never blocks the others or the state change behind the event. */
 export async function emitWalletConnectWalletEvent(
 	name: string,
 	payload: { chainId?: string },
