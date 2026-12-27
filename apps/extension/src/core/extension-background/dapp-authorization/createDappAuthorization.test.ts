@@ -2,9 +2,51 @@ import { expect, test } from "bun:test";
 
 import { AccountRegistry } from "@/core/accounts/application/account-registry/AccountRegistry";
 import type { AccountModelState } from "@/core/accounts/application/account-registry/model/account-model";
+import type { AccountGroupId } from "@/core/accounts/application/account-registry/model/identifiers";
 import { HUMID_METHOD_POLICY_PROPERTY } from "@/core/caip25";
+import { buildLiquidDappAccountScope } from "@/core/chains/liquid/application/dappAccountScope";
 
 import { createDappAuthorization } from "./createDappAuthorization";
+
+function withAccounts(
+	registry: AccountRegistry,
+	chainId: string,
+	ids: string[],
+): AccountModelState {
+	const { accountModel } = registry.createLocalRootAccountModel();
+	const [root] = Object.values(accountModel.accountGroups);
+
+	return {
+		...accountModel,
+		accountGroups: Object.fromEntries(
+			ids.map((id, groupIndex) => [id, { ...root, chainAccountIds: [id], groupIndex, id }]),
+		),
+		chainAccounts: Object.fromEntries(
+			ids.map((id) => [
+				id,
+				{ accountGroupId: id, accountIdentifier: `${chainId}:${id}`, chainId, id },
+			]),
+		),
+	} as unknown as AccountModelState;
+}
+
+function grantingEverything(model: AccountModelState): AccountModelState {
+	return {
+		...model,
+		dappSessions: Object.fromEntries(
+			Object.entries(model.dappSessions).map(([id, session]) => [
+				id,
+				{
+					...session,
+					scope: {
+						...session.scope,
+						methods: Object.fromEntries(Object.keys(session.scope.methods).map((m) => [m, true])),
+					},
+				},
+			]),
+		),
+	};
+}
 
 test("locked requests wait for unlock, then reject without approval or dispatch if it is dismissed, and locked reads reject without waiting", async () => {
 	let confirmations = 0;
@@ -24,6 +66,7 @@ test("locked requests wait for unlock, then reject without approval or dispatch 
 			events: [],
 			methods: ["getBalance"],
 		}),
+		scopeAccountIdentifier: (id) => id,
 		updateAccountModel: async () => {
 			throw new Error("Locked request must not update accounts");
 		},
@@ -84,6 +127,7 @@ test("an approval grants no-prompt use of reads only, and a stored grant to sign
 			return null;
 		},
 		resolveSupportedScope: () => ({ chains: [chain], events: [], methods }),
+		scopeAccountIdentifier: (id) => id,
 		updateAccountModel: async (update) => (model = update(model)),
 		waitForUnlock: async () => {},
 	});
@@ -139,6 +183,7 @@ test("only a connected dapp may ask to add a network", async () => {
 			};
 		},
 		resolveSupportedScope: () => ({ chains: [chain], events: [], methods: ["getBalance"] }),
+		scopeAccountIdentifier: (id) => id,
 		updateAccountModel: async (update) => (model = update(model)),
 		waitForUnlock: async () => {},
 	});
@@ -156,20 +201,81 @@ test("only a connected dapp may ask to add a network", async () => {
 	expect(asked.at(-1)).toMatchObject({ kind: "dappAddChain", name: "Dapp regtest", origin });
 });
 
-function grantingEverything(model: AccountModelState): AccountModelState {
-	return {
-		...model,
-		dappSessions: Object.fromEntries(
-			Object.entries(model.dappSessions).map(([id, session]) => [
-				id,
-				{
-					...session,
-					scope: {
-						...session.scope,
-						methods: Object.fromEntries(Object.keys(session.scope.methods).map((m) => [m, true])),
-					},
-				},
-			]),
-		),
-	};
-}
+test("a session lists each account by the identifier scoped to the dapp's origin", async () => {
+	const chain = "liquid:testnet";
+	const origin = "https://example.org";
+	const registry = new AccountRegistry();
+	let model = registry.createLocalRootAccountModel().accountModel;
+	const authorization = createDappAuthorization({
+		registry,
+		getAccountModel: () => model,
+		confirm: async <T>() => ({
+			approved: true,
+			result: {
+				grantedAccountGroupIds: Object.keys(model.accountGroups),
+				grantedMethods: ["getBalance"],
+			} as T,
+		}),
+		dispatch: async () => null,
+		resolveConnectedAccountIds: async () => ["liquid:testnet:global"],
+		resolveSupportedScope: () => ({ chains: [chain], events: [], methods: ["getBalance"] }),
+		scopeAccountIdentifier: (accountIdentifier, scopedTo) => `${accountIdentifier}@${scopedTo}`,
+		updateAccountModel: async (update) => (model = update(model)),
+		waitForUnlock: async () => {},
+	});
+
+	const session = await authorization.createSession({
+		origin,
+		params: { requiredScopes: { [chain]: { methods: ["getBalance"], notifications: [] } } },
+	});
+
+	expect(session.sessionScopes[chain]?.accounts).toEqual([`liquid:testnet:global@${origin}`]);
+});
+
+test("a session lists first the account that requests run on, and never an unauthorized selection", async () => {
+	const chain = "liquid:testnet";
+	const origin = "https://example.org";
+	const registry = new AccountRegistry();
+	let model = withAccounts(registry, chain, ["A", "B", "C"]);
+	const authorization = createDappAuthorization({
+		registry,
+		getAccountModel: () => model,
+		confirm: async <T>() => ({
+			approved: true,
+			result: { grantedAccountGroupIds: ["A", "B"], grantedMethods: ["getBalance"] } as T,
+		}),
+		dispatch: async ({ accountGroupIds, chainId }) =>
+			buildLiquidDappAccountScope({ accountGroupIds, accountModel: model, chainId, origin }).default
+				?.accountGroupId,
+		resolveConnectedAccountIds: async (chainId, accountGroupIds) =>
+			accountGroupIds.map((id) => `${chainId}:${id}`),
+		resolveSupportedScope: () => ({ chains: [chain], events: [], methods: ["getBalance"] }),
+		scopeAccountIdentifier: (id) => id,
+		updateAccountModel: async (update) => (model = update(model)),
+		waitForUnlock: async () => {},
+	});
+
+	for (const [selected, listed] of [
+		["A", ["A", "B"]],
+		["B", ["B", "A"]],
+		["C", ["A", "B"]],
+	] as const) {
+		model = { ...model, selectedAccountGroupId: selected as AccountGroupId };
+		const accounts = listed.map((id) => `${chain}:${id}`);
+
+		// oxlint-disable-next-line no-await-in-loop -- each round reads the selection set above
+		const created = await authorization.createSession({
+			origin,
+			params: { requiredScopes: { [chain]: { methods: ["getBalance"], notifications: [] } } },
+		});
+		// oxlint-disable-next-line no-await-in-loop -- as above
+		const ranOn = await authorization.invokeMethod({
+			origin,
+			params: { scope: chain, request: { method: "getBalance" } },
+		});
+
+		expect(created.sessionScopes[chain]?.accounts).toEqual(accounts);
+		expect(authorization.getSession({ origin }).sessionScopes[chain]?.accounts).toEqual(accounts);
+		expect(ranOn).toBe(listed[0]);
+	}
+});

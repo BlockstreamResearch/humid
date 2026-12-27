@@ -51,6 +51,7 @@ export const getLiquidWalletDescriptor = createWalletMethod<
 		accountIdentifier: review.account.accountIdentifier,
 		chainId: review.account.chainId,
 		descriptors: await context.walletBackend.getDescriptorEntries(review.account, params),
+		globalAccountIdentifier: `${review.account.chainId}:${review.account.dwid}`,
 		policyAssetId: review.account.policyAssetId,
 	}),
 	id: LIQUID_WALLET_RPC_METHODS.GET_WALLET_DESCRIPTOR,

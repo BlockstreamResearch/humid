@@ -137,6 +137,7 @@ export type LiquidGetWalletDescriptorResult = {
 	accountIdentifier: string;
 	chainId: string;
 	descriptors: LiquidWalletDescriptorEntry[];
+	globalAccountIdentifier: string;
 	policyAssetId: string;
 };
 

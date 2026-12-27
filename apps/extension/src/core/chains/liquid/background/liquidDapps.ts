@@ -15,6 +15,7 @@ import {
 import { resolveUnlockedLiquidChain } from "../chains/resolveLiquidChain";
 import type { LiquidChainGroup } from "../contract";
 import { LIQUID_WALLET_EVENTS } from "../domain/LiquidRpc";
+import { scopedAccountIdentifier } from "../domain/scopedAccountIdentifier";
 import { parseLiquidChainId } from "../domain/validation";
 import type { LiquidAccounts } from "./liquidAccounts";
 import type { LiquidPortfolio } from "./liquidPortfolio";
@@ -36,6 +37,7 @@ export function createLiquidDapps({
 	| "resolveConnectedAccountIds"
 	| "resolveKnownChain"
 	| "resolveSupportedScope"
+	| "scopeAccountIdentifier"
 > {
 	const { keyManager } = walletVaultBackground;
 
@@ -69,6 +71,7 @@ export function createLiquidDapps({
 						accountGroupIds,
 						accountModel: keyManagerState.accountModel,
 						chainId: liquidChainId,
+						origin,
 					}),
 					authorization: { isGranted: (methodId) => grantedMethods[methodId] === true },
 					chain,
@@ -138,5 +141,7 @@ export function createLiquidDapps({
 				methods: [...methods],
 			};
 		},
+
+		scopeAccountIdentifier: scopedAccountIdentifier,
 	};
 }
