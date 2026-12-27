@@ -49,6 +49,7 @@ async function ensureOffscreenDocument(offscreen: ChromeOffscreenApi): Promise<v
 
 type OffscreenRequestPayload =
 	| { input: ExpireScansInput; op: "expireScans" }
+	| { op: "forgetScans" }
 	| { input: ScanInput; op: "scan" | "scanAndRead" }
 	| { input: ReadActivityInput; op: "readActivity" };
 
@@ -80,6 +81,9 @@ export function createOffscreenScanClient(): SyncWorkerClient {
 	return {
 		async expireScans(input) {
 			await request({ input, op: "expireScans" });
+		},
+		async forgetScans() {
+			await request({ op: "forgetScans" });
 		},
 		async readActivity(input) {
 			const { items, nextCursor } = await request({ input, op: "readActivity" });

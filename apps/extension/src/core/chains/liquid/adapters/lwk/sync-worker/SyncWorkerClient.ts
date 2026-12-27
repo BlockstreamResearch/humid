@@ -36,6 +36,8 @@ export type ActivityPageResult = {
 /** Runs the Liquid scans, in the offscreen document where there is one. */
 export type SyncWorkerClient = {
 	expireScans: (input: ExpireScansInput) => Promise<void>;
+	/** Drops every account's wallet log, for when accounts are removed. */
+	forgetScans: () => Promise<void>;
 	readActivity: (input: ReadActivityInput) => Promise<ActivityPageResult>;
 	scan: (input: ScanInput) => Promise<ScanResult>;
 	scanAndRead: (input: ScanInput) => Promise<ScanAndReadResult>;

@@ -28,6 +28,10 @@ browser.runtime.onMessage.addListener((message) => {
 					await scans.expireScans(message.input);
 
 					return { ok: true, op: "expireScans" };
+				case "forgetScans":
+					await scans.forgetScans();
+
+					return { ok: true, op: "forgetScans" };
 				case "readActivity":
 					return { ...(await scans.readActivity(message.input)), ok: true, op: "readActivity" };
 				case "scan": {

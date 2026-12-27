@@ -40,6 +40,7 @@ export function createLiquidPortfolio(chainGroup: LiquidChainGroup, accounts: Li
 		async purgeAccountPortfolio(accountGroupId) {
 			await snapshotStore.removeForAccountGroup(accountGroupId);
 			await scanTargetStore.clear();
+			await accountRuntime.forgetScans();
 		},
 		refreshPortfolio: () => sync.refresh(),
 	};

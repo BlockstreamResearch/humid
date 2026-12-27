@@ -14,6 +14,7 @@ import { readWalletActivity } from "../wallet/readWalletData";
 import { type AssetMetadata, resolveIssuedAssetMetadata } from "../wallet/resolveAssetMetadata";
 import type { FreshScanTiming } from "./FreshScan";
 import { RATE_LIMITED, TOO_SLOW } from "./scanErrors";
+import { StoredWalletLogs } from "./StoredWalletLogs";
 import type { ExpireScansInput, ReadActivityInput, ScanInput } from "./SyncWorkerClient";
 import { WalletLog } from "./WalletLog";
 
@@ -36,6 +37,7 @@ const SCAN_TIMING: FreshScanTiming = {
 // Past this many updates LWK merges the log into one update.
 const WALLET_LOG_MERGE_THRESHOLD = 10;
 
+const storedLogs = StoredWalletLogs.open();
 const walletLogs = new Map<string, WalletLog>();
 
 // A scan still waiting on the old backend must not hold back the first scan after a switch.
@@ -52,6 +54,14 @@ export async function scanUpdates(input: LiquidScanInput): Promise<Uint8Array[]>
 /** A broadcast changes the account's coins, so its next scan reads the backend again. */
 export function expireScans(input: ExpireScansInput): void {
 	walletLogs.get(walletLogKey(input))?.expire();
+}
+
+/** A removed account leaves no wallet history behind, in memory or on disk. */
+export async function forgetScans(): Promise<void> {
+	for (const log of walletLogs.values()) log.forget();
+
+	walletLogs.clear();
+	await storedLogs?.clear();
 }
 
 export async function scanAndRead(input: LiquidScanInput): Promise<LiquidWalletSnapshot> {
@@ -97,7 +107,7 @@ async function syncedLog(input: LiquidScanInput) {
 					.withExperimentalStore(store)
 					.withMergeThreshold(WALLET_LOG_MERGE_THRESHOLD)
 					.build(),
-			SCAN_TIMING,
+			{ storage: storedLogs?.forLog(lwk, logKey, input.descriptor), timing: SCAN_TIMING },
 		);
 		walletLogs.set(logKey, log);
 	}
