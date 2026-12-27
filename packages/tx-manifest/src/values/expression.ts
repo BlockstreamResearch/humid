@@ -1,8 +1,8 @@
 import { integerOf } from "../chain/integers";
 import { Refusal } from "../refusal";
+import { REFERENCE_TEXT } from "./references";
 
-const I64_MAX = 2n ** 63n - 1n;
-const I64_MIN = -(2n ** 63n);
+const NAME_TOKEN = new RegExp(`^${REFERENCE_TEXT}`);
 
 const SYMBOLS = new Set(["+", "-", "*", "/", "%", "(", ")", ","]);
 
@@ -10,12 +10,32 @@ type Token = { kind: "name" | "number" | "symbol"; text: string };
 
 export type Resolve = (reference: string) => unknown;
 
+export type NumberRange = { bits: bigint; hex: boolean; max: bigint; min: bigint };
+
+const HEX = /^0x[0-9a-fA-F]+$/;
+
 export class Expression {
+	static readonly AMOUNT: NumberRange = {
+		bits: 64n,
+		hex: false,
+		max: 2n ** 63n - 1n,
+		min: -(2n ** 63n),
+	};
+
+	static readonly SCALAR: NumberRange = {
+		bits: 256n,
+		hex: true,
+		max: 2n ** 256n - 1n,
+		min: -(2n ** 256n - 1n),
+	};
+
+	readonly #range: NumberRange;
 	readonly #resolve: Resolve;
 	readonly #tokens: Token[];
 	#at = 0;
 
-	private constructor(tokens: Token[], resolve: Resolve) {
+	private constructor(tokens: Token[], resolve: Resolve, range: NumberRange) {
+		this.#range = range;
 		this.#tokens = tokens;
 		this.#resolve = resolve;
 	}
@@ -24,14 +44,14 @@ export class Expression {
 		return [...text].some((character) => SYMBOLS.has(character));
 	}
 
-	static evaluate(text: string, resolve: Resolve): bigint {
-		const tokens = tokenise(text);
+	static evaluate(text: string, resolve: Resolve, range = Expression.AMOUNT): bigint {
+		const tokens = tokenise(text, range);
 
 		if (!tokens) {
 			throw unreadable(text);
 		}
 
-		const expression = new Expression(tokens, resolve);
+		const expression = new Expression(tokens, resolve, range);
 		const value = Refusal.amend(
 			() => expression.#sum(),
 			(reason) => `${reason} The expression was "${text}".`,
@@ -78,7 +98,7 @@ export class Expression {
 
 			const right = this.#product();
 
-			left = bounded(operator === "+" ? left + right : left - right);
+			left = this.#bounded(operator === "+" ? left + right : left - right);
 		}
 	}
 
@@ -100,14 +120,14 @@ export class Expression {
 				throw new Refusal("This amount divides by zero, and no value is the right answer to that.");
 			}
 
-			left = bounded(
+			left = this.#bounded(
 				operator === "*" ? left * right : operator === "/" ? left / right : left % right,
 			);
 		}
 	}
 
 	#unary(): bigint {
-		return this.#eat("-") ? bounded(-this.#unary()) : this.#term();
+		return this.#eat("-") ? this.#bounded(-this.#unary()) : this.#term();
 	}
 
 	#term(): bigint {
@@ -128,7 +148,7 @@ export class Expression {
 		}
 
 		if (token.kind === "number") {
-			return bounded(BigInt(token.text));
+			return this.#bounded(BigInt(token.text));
 		}
 
 		if (token.kind !== "name") {
@@ -157,25 +177,39 @@ export class Expression {
 			throw new Refusal("pow was given a negative exponent, which has no whole answer.");
 		}
 
-		if (exponent > 63n) {
-			throw new Refusal("pow was given an exponent beyond the 64-bit range.");
+		if (exponent >= this.#range.bits) {
+			throw new Refusal(`pow was given an exponent beyond the ${this.#range.bits}-bit range.`);
 		}
 
-		return bounded(base ** exponent);
+		return this.#bounded(base ** exponent);
 	}
 
 	#named(text: string): bigint {
-		const count = integerOf(this.#resolve(text));
+		const found = this.#resolve(text);
+		const count =
+			this.#range.hex && typeof found === "string" && HEX.test(found.trim())
+				? BigInt(found.trim())
+				: integerOf(found);
 
 		if (count === undefined) {
 			throw new Refusal(`"${text}" is not a number, so it cannot be part of an amount.`);
 		}
 
-		return bounded(count);
+		return this.#bounded(count);
+	}
+
+	#bounded(value: bigint): bigint {
+		if (value > this.#range.max || value < this.#range.min) {
+			throw new Refusal(
+				`This amount leaves the ${this.#range.bits}-bit range these numbers are held in.`,
+			);
+		}
+
+		return value;
 	}
 }
 
-function tokenise(text: string): Token[] | undefined {
+function tokenise(text: string, range: NumberRange): Token[] | undefined {
 	const tokens: Token[] = [];
 	let at = 0;
 
@@ -195,7 +229,7 @@ function tokenise(text: string): Token[] | undefined {
 			continue;
 		}
 
-		const name = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?/.exec(text.slice(at));
+		const name = NAME_TOKEN.exec(text.slice(at));
 
 		if (name) {
 			tokens.push({ kind: "name", text: name[0] });
@@ -204,7 +238,7 @@ function tokenise(text: string): Token[] | undefined {
 			continue;
 		}
 
-		const number = /^\d+/.exec(text.slice(at));
+		const number = (range.hex ? /^0x[0-9a-fA-F]+|^\d+/ : /^\d+/).exec(text.slice(at));
 
 		if (number) {
 			tokens.push({ kind: "number", text: number[0] });
@@ -221,12 +255,4 @@ function tokenise(text: string): Token[] | undefined {
 
 function unreadable(text: string): Refusal {
 	return new Refusal(`"${text}" is not an expression this runtime reads.`);
-}
-
-function bounded(value: bigint): bigint {
-	if (value > I64_MAX || value < I64_MIN) {
-		throw new Refusal("This amount leaves the 64-bit range these numbers are held in.");
-	}
-
-	return value;
 }

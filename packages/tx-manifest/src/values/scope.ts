@@ -1,6 +1,6 @@
 import { integerOf } from "../chain/integers";
 import { Refusal } from "../refusal";
-import { Expression } from "./expression";
+import { Expression, type NumberRange } from "./expression";
 import {
 	acceptedReference,
 	type ParsedReference,
@@ -58,9 +58,13 @@ export class Scope {
 		return this.#lookUp(acceptedReference(text, position), position);
 	}
 
-	integer(value: string | number, position: ReferencePosition): bigint {
+	integer(
+		value: string | number,
+		position: ReferencePosition,
+		range: NumberRange = Expression.AMOUNT,
+	): bigint {
 		if (typeof value === "string") {
-			return Expression.evaluate(value, (reference) => this.reference(reference, position));
+			return Expression.evaluate(value, (reference) => this.reference(reference, position), range);
 		}
 
 		const integer = integerOf(value);

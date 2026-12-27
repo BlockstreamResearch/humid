@@ -89,13 +89,13 @@ describe("what the document alone is refused for", () => {
 		expect((await refused(receive({ manifest }))).reject).toBe("unproducible-witness");
 	});
 
-	test("an input whose id is a namespace a reference reads", async () => {
+	test.each(["params", "inputs"])("an input whose id is the namespace %s", async (id) => {
 		const refusal = await payRefusal((action) => {
-			((action.inputs as Document[])[0] ?? {}).id = "params";
+			((action.inputs as Document[])[0] ?? {}).id = id;
 		});
 
 		expect(refusal.reject).toBe("document-fault");
-		expect(refusal.reason).toContain('"params"');
+		expect(refusal.reason).toContain(`"${id}"`);
 	});
 
 	test("a parameter computed in a way this wallet does not implement, rather than left at its default", async () => {

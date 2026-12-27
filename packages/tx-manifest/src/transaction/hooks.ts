@@ -1,4 +1,5 @@
 import { Refusal } from "../refusal";
+import { Expression } from "../values/expression";
 import type { Scope } from "../values/scope";
 
 type HookTarget = "instance" | "params";
@@ -46,17 +47,9 @@ export function runHook(set: Record<string, string>, scope: Scope): HookValues {
 }
 
 function valueOf(expression: string, scope: Scope): string {
-	try {
-		return String(scope.integer(expression, "expression"));
-	} catch (error) {
-		const named = Refusal.attempt(() => scope.reference(expression, "expression"));
-
-		if (typeof named === "string") {
-			return named;
-		}
-
-		throw error;
-	}
+	return Expression.computes(expression)
+		? String(scope.integer(expression, "expression", Expression.SCALAR))
+		: scope.text(expression, expression, "expression");
 }
 
 export function inputHookScope(scope: Scope, self: Record<string, unknown>): Scope {
