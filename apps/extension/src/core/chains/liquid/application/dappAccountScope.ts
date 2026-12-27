@@ -65,24 +65,6 @@ export async function resolveDappAccount(
 	});
 }
 
-export function resolveAccountGroupIdsForIdentifiers(
-	accountModel: AccountModelState,
-	chainId: ChainId,
-	accountIdentifiers: readonly string[],
-): AccountGroupId[] {
-	const wanted = new Set(accountIdentifiers);
-	const groupIds = new Set<AccountGroupId>();
-
-	for (const chainAccount of Object.values(accountModel.chainAccounts)) {
-		if (chainAccount.chainId !== chainId) continue;
-		if (!wanted.has(chainAccount.accountIdentifier)) continue;
-
-		groupIds.add(chainAccount.accountGroupId);
-	}
-
-	return [...groupIds];
-}
-
 export function buildLiquidDappAccountScope(input: {
 	accountGroupIds: readonly string[];
 	accountModel: AccountModelState;

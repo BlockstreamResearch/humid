@@ -1,17 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { dappSessionsClient } from "@/core/dapp-sessions/client";
-import type {
-	ConnectedDappView,
-	DappSessionRevokeInput,
-	DappSessionSetPolicyInput,
-} from "@/core/dapp-sessions/model";
+import type { ConnectedDappView, DappSessionSetPolicyInput } from "@/core/dapp-sessions/model";
 
 export const DAPP_SESSIONS_QUERY_KEY = ["dappSessions"] as const;
-
-export function connectedDappKey(dapp: ConnectedDappView): string {
-	return dapp.sessionId ?? dapp.topic ?? dapp.label;
-}
 
 export function useConnectedDapps(accountGroupId?: string) {
 	const queryClient = useQueryClient();
@@ -40,20 +32,10 @@ export function useConnectedDapps(accountGroupId?: string) {
 		: all;
 
 	const revoke = (dapp: ConnectedDappView) => {
-		if (dapp.transport === "walletconnect") {
-			if (dapp.topic) revokeMutation.mutate({ transport: "walletconnect", topic: dapp.topic });
-
-			return;
-		}
-
-		if (dapp.sessionId && accountGroupId) {
-			revokeMutation.mutate({ transport: "injected", sessionId: dapp.sessionId, accountGroupId });
-		}
+		if (accountGroupId) revokeMutation.mutate({ sessionId: dapp.sessionId, accountGroupId });
 	};
 
 	const setMethodSilent = (dapp: ConnectedDappView, method: string, silent: boolean) => {
-		if (dapp.transport !== "injected" || !dapp.sessionId) return;
-
 		setPolicyMutation.mutate({ methods: { [method]: silent }, sessionId: dapp.sessionId });
 	};
 
@@ -62,18 +44,12 @@ export function useConnectedDapps(accountGroupId?: string) {
 		isError: query.isError,
 		isLoading: query.isPending,
 		revoke,
-		revokingKey: revokeMutation.isPending ? revokeTargetKey(revokeMutation.variables) : null,
+		revokingKey: revokeMutation.isPending ? revokeMutation.variables.sessionId : null,
 		setMethodSilent,
 		settingMethod: setPolicyMutation.isPending
 			? setPolicyTargetMethod(setPolicyMutation.variables)
 			: null,
 	};
-}
-
-function revokeTargetKey(variables: DappSessionRevokeInput | undefined): string | null {
-	if (!variables) return null;
-
-	return variables.transport === "injected" ? variables.sessionId : variables.topic;
 }
 
 function setPolicyTargetMethod(variables: DappSessionSetPolicyInput | undefined): string | null {

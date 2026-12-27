@@ -77,7 +77,6 @@ export default defineConfig(({ mode }) => {
 		resolve: {
 			alias: {
 				"@": here("src"),
-				"@config": here("src/config.ts"),
 				"@public": here("public"),
 			},
 			extensions: [".mjs", ".js", ".ts", ".jsx", ".tsx", ".json"],

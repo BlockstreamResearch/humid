@@ -35,8 +35,6 @@ import {
 import { DappAuthorizationError, dappAuthorizationErrors } from "./errors";
 import { isPreApprovable, preApprovedOnly } from "./methodPolicyPresentation";
 
-const INJECTED_TRANSPORT = "injected" as const;
-
 export const DEFAULT_INJECTED_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type SupportedDappScope = {
@@ -120,7 +118,7 @@ export function createDappAuthorization(
 	};
 
 	const findSession = (accountModel: AccountModelState, origin: string) =>
-		registry.findDappSession(accountModel, { now: now(), origin, transport: INJECTED_TRANSPORT });
+		registry.findDappSession(accountModel, { now: now(), origin });
 
 	const requireSession = (accountModel: AccountModelState, origin: string) => {
 		const session = findSession(accountModel, origin);
@@ -225,7 +223,6 @@ export function createDappAuthorization(
 				expiresAt,
 				origin: requestingOrigin,
 				scope,
-				transport: INJECTED_TRANSPORT,
 			}).accountModel;
 		});
 
@@ -556,7 +553,7 @@ function resolveGrantedAccountGroupIds(
 
 function injectedSessionIdsForOrigin(accountModel: AccountModelState, origin: string) {
 	return Object.values(accountModel.dappSessions)
-		.filter((session) => session.transport === INJECTED_TRANSPORT && session.origin === origin)
+		.filter((session) => session.origin === origin)
 		.map((session) => session.id);
 }
 

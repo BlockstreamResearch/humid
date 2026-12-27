@@ -29,7 +29,6 @@ import {
 import { logger } from "@/core/logger";
 import { walletVaultBackground } from "@/core/secure-vault/application/wallet-vault/background";
 import { touchVaultActivity } from "@/core/secure-vault/background";
-import * as walletConnect from "@/core/walletconnect/background";
 import { initNotificationManagement, updateBadgeOnStorageChange } from "@/helpers/background";
 import { authStore } from "@/store/auth";
 
@@ -78,9 +77,7 @@ const init = async () => {
 	let servePages!: (handlers: Record<string, PageRequestHandler>) => void;
 	const pages = servePagePorts(new Promise((resolve) => (servePages = resolve)));
 
-	initWalletEventBroadcaster(pages, (event, payload) => {
-		void walletConnect.emitWalletConnectWalletEvent(event, payload).catch(() => undefined);
-	});
+	initWalletEventBroadcaster(pages);
 
 	await authStore.backendReady();
 
@@ -96,7 +93,6 @@ const init = async () => {
 	const liquid = createLiquidBackground({
 		chainGroup: liquidChainGroup,
 		confirm: confirmations.confirm,
-		getAccountModel,
 		registry: accountRegistry,
 	});
 
@@ -110,14 +106,6 @@ const init = async () => {
 		waitForUnlock: confirmations.waitForUnlock,
 	});
 
-	walletConnect.registerWalletConnectNamespaceAdapter(liquidChainGroup.walletConnectAdapter);
-
-	await walletConnect.initializeWalletConnectBackground({
-		confirm: confirmations.confirm,
-		readPortfolioSnapshot: liquid.portfolio.readSnapshot,
-		waitForUnlock: confirmations.waitForUnlock,
-	});
-
 	servePages(createInjectedRpcHandlers(dappAuthorization));
 	registerPopupRpc(
 		messageBus,
@@ -128,12 +116,10 @@ const init = async () => {
 				confirmations,
 				getPortfolio: liquid.portfolio.getPortfolio,
 				purgeAccountPortfolio: liquid.portfolio.purgeAccountPortfolio,
-				purgeAccountWalletConnectSessions: liquid.walletConnect.purgeAccountWalletConnectSessions,
 				refreshPortfolio: liquid.portfolio.refreshPortfolio,
 			}),
 			...createDappConnectInternalHandlers({ getAccountModel, registry: accountRegistry }),
 			...createDappSessionsInternalHandlers({
-				...liquid.walletConnect,
 				getAccountModel,
 				registry: accountRegistry,
 				updateAccountModel,

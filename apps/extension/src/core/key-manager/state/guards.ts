@@ -105,8 +105,7 @@ const dappSessionRecordSchema = z.object({
 	expiresAt: timestampSchema.optional(),
 	id: dappSessionIdSchema,
 	metadata: metadataSchema.optional(),
-	origin: z.string().optional(),
-	peerName: z.string().optional(),
+	origin: z.string(),
 	scope: z.object({
 		accountGroupIds: z.array(accountGroupIdSchema),
 		chainAccountIds: z.array(chainAccountIdSchema),
@@ -114,8 +113,6 @@ const dappSessionRecordSchema = z.object({
 		events: z.array(z.string()),
 		methods: z.record(z.string(), z.boolean()),
 	}),
-	topic: z.string().optional(),
-	transport: z.enum(["injected", "walletconnect"]),
 	updatedAt: timestampSchema,
 });
 

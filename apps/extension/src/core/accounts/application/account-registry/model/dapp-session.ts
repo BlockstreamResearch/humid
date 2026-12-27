@@ -1,8 +1,6 @@
 import type { AccountGroupId, ChainAccountId, ChainId, DappSessionId } from "./identifiers";
 import type { TimestampMs } from "./time";
 
-export type DappSessionTransport = "injected" | "walletconnect";
-
 export type DappSessionScope = {
 	accountGroupIds: AccountGroupId[];
 	chainAccountIds: ChainAccountId[];
@@ -16,10 +14,7 @@ export type DappSessionRecord = {
 	expiresAt?: TimestampMs;
 	id: DappSessionId;
 	metadata?: Record<string, unknown>;
-	origin?: string;
-	peerName?: string;
+	origin: string;
 	scope: DappSessionScope;
-	topic?: string;
-	transport: DappSessionTransport;
 	updatedAt: TimestampMs;
 };

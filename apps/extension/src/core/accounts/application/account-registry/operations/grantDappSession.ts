@@ -1,21 +1,14 @@
 import { createDappSessionId } from "../ids/createAccountModelId";
 import type { AccountModelState } from "../model/account-model";
-import type {
-	DappSessionRecord,
-	DappSessionScope,
-	DappSessionTransport,
-} from "../model/dapp-session";
+import type { DappSessionRecord, DappSessionScope } from "../model/dapp-session";
 
 export type GrantDappSessionInput = {
 	accountModel: AccountModelState;
 	createdAt?: number;
 	expiresAt?: number;
 	metadata?: Record<string, unknown>;
-	origin?: string;
-	peerName?: string;
+	origin: string;
 	scope: DappSessionScope;
-	topic?: string;
-	transport: DappSessionTransport;
 };
 
 export type GrantDappSessionResult = {
@@ -31,7 +24,6 @@ export function grantDappSession(input: GrantDappSessionInput): GrantDappSession
 		id: createDappSessionId(),
 		metadata: input.metadata,
 		origin: input.origin,
-		peerName: input.peerName,
 		scope: {
 			accountGroupIds: dedupe(input.scope.accountGroupIds),
 			chainAccountIds: dedupe(input.scope.chainAccountIds),
@@ -39,8 +31,6 @@ export function grantDappSession(input: GrantDappSessionInput): GrantDappSession
 			events: dedupe(input.scope.events),
 			methods: { ...input.scope.methods },
 		},
-		topic: input.topic,
-		transport: input.transport,
 		updatedAt: now,
 	};
 

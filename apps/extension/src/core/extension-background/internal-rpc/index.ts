@@ -18,7 +18,6 @@ import type { RequestHandlerMap } from "../transport";
 import { createAccountsInternalHandlers } from "./accounts";
 import { createChainsInternalHandlers } from "./chains";
 import { walletVaultInternalHandlers } from "./wallet-vault";
-import { walletConnectInternalHandlers } from "./walletconnect";
 
 export { syncWalletVaultAuthStore } from "./wallet-vault";
 
@@ -32,7 +31,6 @@ export type CreateInternalRpcHandlersInput = {
 	inspectTransfer: (input: SendTransferInput) => Promise<TransferReview>;
 	listHeldTransactions: () => Promise<HeldTransaction[]>;
 	purgeAccountPortfolio: (accountGroupId: string) => Promise<void>;
-	purgeAccountWalletConnectSessions: (accountGroupIds: readonly string[]) => Promise<void>;
 	refreshPortfolio: () => Promise<PortfolioSnapshot>;
 	releaseHeldTransaction: (txid: string) => Promise<void>;
 	sendTransfer: (input: SendTransferInput) => Promise<SendTransferResult>;
@@ -48,7 +46,6 @@ export function createInternalRpcHandlers({
 	inspectTransfer,
 	listHeldTransactions,
 	purgeAccountPortfolio,
-	purgeAccountWalletConnectSessions,
 	refreshPortfolio,
 	releaseHeldTransaction,
 	sendTransfer,
@@ -72,7 +69,6 @@ export function createInternalRpcHandlers({
 			return decision.approved;
 		},
 		...walletVaultInternalHandlers,
-		...walletConnectInternalHandlers,
 		...createChainsInternalHandlers(chainGroups),
 		...createAccountsInternalHandlers({
 			estimateMaxSend,
@@ -82,7 +78,6 @@ export function createInternalRpcHandlers({
 			inspectTransfer,
 			listHeldTransactions,
 			purgeAccountPortfolio,
-			purgeAccountWalletConnectSessions,
 			refreshPortfolio,
 			releaseHeldTransaction,
 			sendTransfer,

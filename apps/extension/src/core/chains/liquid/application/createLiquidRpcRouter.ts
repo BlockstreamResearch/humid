@@ -14,8 +14,6 @@ export type CreateLiquidRpcRouterDependencies = {
 	walletBackend: LiquidWalletBackend;
 };
 
-export type LiquidRpcRouter = ReturnType<typeof createLiquidRpcRouter>;
-
 export function createLiquidRpcRouter({
 	identityBackend,
 	processCt,

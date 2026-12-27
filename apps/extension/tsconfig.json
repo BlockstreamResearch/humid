@@ -4,7 +4,6 @@
 		"tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.json",
 		"paths": {
 			"@/*": ["./src/*"],
-			"@config": ["./src/config.ts"],
 			"@public": ["./public"]
 		}
 	},

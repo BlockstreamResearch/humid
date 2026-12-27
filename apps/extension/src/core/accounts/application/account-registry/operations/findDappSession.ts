@@ -1,10 +1,9 @@
 import type { AccountModelState } from "../model/account-model";
-import type { DappSessionRecord, DappSessionTransport } from "../model/dapp-session";
+import type { DappSessionRecord } from "../model/dapp-session";
 
 export type FindDappSessionInput = {
 	now?: number;
 	origin: string;
-	transport: DappSessionTransport;
 };
 
 export function findDappSession(
@@ -15,7 +14,7 @@ export function findDappSession(
 
 	return (
 		Object.values(accountModel.dappSessions)
-			.filter((session) => session.transport === input.transport && session.origin === input.origin)
+			.filter((session) => session.origin === input.origin)
 			.filter((session) => session.expiresAt === undefined || session.expiresAt > now)
 			.toSorted((left, right) => right.updatedAt - left.updatedAt)[0] ?? null
 	);

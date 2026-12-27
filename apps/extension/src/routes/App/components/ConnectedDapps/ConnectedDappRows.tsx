@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 
 import type { ConnectedDappView } from "@/core/dapp-sessions/model";
 
-import { connectedDappKey } from "./useConnectedDapps";
-
 export function ConnectedDappRows({
 	dapps,
 	isError,
@@ -38,9 +36,7 @@ export function ConnectedDappRows({
 	}
 
 	return (
-		<div className="flex flex-col">
-			{dapps.map((dapp) => renderRow(dapp, connectedDappKey(dapp)))}
-		</div>
+		<div className="flex flex-col">{dapps.map((dapp) => renderRow(dapp, dapp.sessionId))}</div>
 	);
 }
 

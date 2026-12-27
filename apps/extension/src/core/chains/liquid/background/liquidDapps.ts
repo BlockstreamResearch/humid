@@ -14,7 +14,7 @@ import {
 } from "../chains/LiquidChainRecord";
 import { resolveUnlockedLiquidChain } from "../chains/resolveLiquidChain";
 import type { LiquidChainGroup } from "../contract";
-import { LIQUID_WALLETCONNECT_EVENTS } from "../domain/LiquidRpc";
+import { LIQUID_WALLET_EVENTS } from "../domain/LiquidRpc";
 import { parseLiquidChainId } from "../domain/validation";
 import type { LiquidAccounts } from "./liquidAccounts";
 import type { LiquidPortfolio } from "./liquidPortfolio";
@@ -134,7 +134,7 @@ export function createLiquidDapps({
 
 			return {
 				chains: [...chains],
-				events: [...LIQUID_WALLETCONNECT_EVENTS],
+				events: [...LIQUID_WALLET_EVENTS],
 				methods: [...methods],
 			};
 		},

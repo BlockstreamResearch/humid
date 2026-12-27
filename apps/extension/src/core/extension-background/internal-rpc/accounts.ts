@@ -49,7 +49,6 @@ export type AccountsRuntimeDeps = {
 	refreshPortfolio: () => Promise<PortfolioSnapshot>;
 	sendTransfer: (input: SendTransferInput) => Promise<SendTransferResult>;
 	purgeAccountPortfolio: (accountGroupId: string) => Promise<void>;
-	purgeAccountWalletConnectSessions: (accountGroupIds: readonly string[]) => Promise<void>;
 };
 
 export function createAccountsInternalHandlers(deps: AccountsRuntimeDeps): RequestHandlerMap {
@@ -149,8 +148,6 @@ export function createAccountsInternalHandlers(deps: AccountsRuntimeDeps): Reque
 			const { accountGroupId } = message.data as RemoveAccountInput;
 			const accountRegistry = createAccountRegistry();
 
-			await deps.purgeAccountWalletConnectSessions([accountGroupId]);
-
 			const sessionsBefore = Object.keys(
 				walletVaultBackground.keyManager.getState().accountModel.dappSessions,
 			).length;
@@ -185,8 +182,6 @@ export function createAccountsInternalHandlers(deps: AccountsRuntimeDeps): Reque
 			}
 
 			const removedAccountGroupIds = wallet.accountGroupIds;
-
-			await deps.purgeAccountWalletConnectSessions(removedAccountGroupIds);
 
 			const sessionsBefore = Object.keys(stateBefore.accountModel.dappSessions).length;
 
