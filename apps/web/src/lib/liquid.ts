@@ -1,7 +1,7 @@
-export const DEFAULT_IDENTITY_URI = "ssh://humid@localhost";
+export const DEFAULT_IDENTITY = `${window.location.protocol}//humid@${window.location.host}/login`;
 
 export const DEFAULT_IDENTITY_CHALLENGE =
-	"4c69717569642057616c6c6574205250432050726f66696c65206964656e74697479206368616c6c656e6765";
+	"94b5eb8c1785caff28f80609d690d91ad2cddb999bc1f363b35c80a09b1ffe94";
 
 export const DEFAULT_KDF_INFO = "68756d69642d7765622d74657374";
 

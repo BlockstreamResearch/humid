@@ -1,11 +1,11 @@
 import { LIQUID_IDENTITY_CURVE, type WalletClient } from "@humid/appkit-injected-adapter";
 import { useQuery } from "@tanstack/react-query";
 
+import { DEFAULT_IDENTITY } from "@/lib/liquid";
+
 import { deriveDataStatus, type DataStatus } from "./status";
 
 export const HUMID_IDENTITY_QUERY_KEY = ["humid", "identity"] as const;
-
-export const DEFAULT_IDENTITY = "ssh://humid@localhost";
 
 export type HumidIdentity = {
 	publicKey: string;

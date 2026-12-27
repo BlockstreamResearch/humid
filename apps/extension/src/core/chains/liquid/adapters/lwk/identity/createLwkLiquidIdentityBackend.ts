@@ -26,7 +26,6 @@ import {
 	type LiquidGetIdentitySharedKeyResult,
 	type LiquidSignIdentityResult,
 } from "../../../domain/identity/types";
-import { isSshIdentity } from "../../../domain/identity/validation";
 import { createLwkMnemonicFromSeedMaterial } from "../createLwkMnemonic";
 import { getLocalRootSeedMaterial } from "../getLocalRootSeedMaterial";
 import { loadLwkWasm } from "../loadLwkWasm";
@@ -129,9 +128,7 @@ async function signIdentity(input: SignLiquidIdentityInput): Promise<LiquidSignI
 			keyManagerState: input.keyManagerState,
 			purpose: LIQUID_IDENTITY_PURPOSES.SLIP_0013,
 		});
-		const challenge = hexToBytes(input.challenge);
-		const signedMessage = isSshIdentity(input.identity) ? sha256(challenge) : challenge;
-		const signature = p256.sign(signedMessage, keyMaterial.privateKey, {
+		const signature = p256.sign(hexToBytes(input.challenge), keyMaterial.privateKey, {
 			lowS: true,
 			prehash: false,
 		});

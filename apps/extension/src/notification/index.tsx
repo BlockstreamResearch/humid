@@ -10,6 +10,8 @@ import type { PegasusMsgProtocolMap } from "@/background";
 import { AppErrorBoundary } from "@/common/AppErrorBoundary";
 import { ConfirmProvider } from "@/common/Confirmation";
 import { PreparingConfirmation } from "@/common/Confirmation/PreparingConfirmation";
+import { identityPublicKeyConfirmationRenderer } from "@/core/chains/liquid/application/methods/getIdentityPublicKey/IdentityPublicKeyConfirmation";
+import { identitySharedKeyConfirmationRenderer } from "@/core/chains/liquid/application/methods/getIdentitySharedKey/IdentitySharedKeyConfirmation";
 import { processCtConfirmationRenderer } from "@/core/chains/liquid/application/methods/processConfidentialTransaction/ProcessCtConfirmation";
 import { sendTransferConfirmationRenderer } from "@/core/chains/liquid/application/methods/sendTransfer/SendTransferConfirmation";
 import { signIdentityConfirmationRenderer } from "@/core/chains/liquid/application/methods/signIdentity/SignIdentityConfirmation";
@@ -43,6 +45,8 @@ const confirmationRenderers = [
 	processCtConfirmationRenderer,
 	sendTransferConfirmationRenderer,
 	signIdentityConfirmationRenderer,
+	identityPublicKeyConfirmationRenderer,
+	identitySharedKeyConfirmationRenderer,
 	signMessageConfirmationRenderer,
 	signPsetConfirmationRenderer,
 	unlockConfirmationRenderer,

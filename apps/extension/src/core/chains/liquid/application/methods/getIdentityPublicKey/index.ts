@@ -2,14 +2,21 @@ import type { KeyManagerState } from "@/core/key-manager/types";
 import { createWalletMethod } from "@/core/wallet-methods/createWalletMethod";
 import type { WalletRpcBaseContext } from "@/core/wallet-rpc/types";
 
-import type { LiquidChainRecord } from "../../../chains/LiquidChainRecord";
+import { type LiquidChainRecord, liquidChainLabel } from "../../../chains/LiquidChainRecord";
 import type {
 	LiquidGetIdentityPublicKeyResult,
 	ParsedLiquidGetIdentityPublicKeyParams,
 } from "../../../domain/identity/types";
-import { parseLiquidGetIdentityPublicKeyParams } from "../../../domain/identity/validation";
+import {
+	parseLiquidGetIdentityPublicKeyParams,
+	requireIdentityOrigin,
+} from "../../../domain/identity/validation";
 import { LIQUID_WALLET_RPC_METHODS } from "../../../domain/LiquidRpc";
 import type { LiquidIdentityBackend } from "../../backends/LiquidIdentityBackend";
+import {
+	IDENTITY_PUBLIC_KEY_CONFIRMATION_KIND,
+	type IdentityPublicKeyConfirmationData,
+} from "./IdentityPublicKeyConfirmation";
 
 export type LiquidGetIdentityPublicKeyContext = WalletRpcBaseContext & {
 	chain: LiquidChainRecord;
@@ -24,15 +31,15 @@ export const getLiquidIdentityPublicKey = createWalletMethod<
 	LiquidGetIdentityPublicKeyResult
 >({
 	confirmation: ({ context, params }) => ({
+		confirmLabel: "Share",
 		data: {
-			chainId: context.chain.id,
-			curve: params.curve,
 			identity: params.identity,
 			index: params.index,
-			kind: "liquid.getIdentityPublicKey",
-		},
-		message: "A dapp wants to read this account's identity public key.",
-		title: "Share identity key?",
+			kind: IDENTITY_PUBLIC_KEY_CONFIRMATION_KIND,
+			network: liquidChainLabel(context.chain),
+		} satisfies IdentityPublicKeyConfirmationData,
+		message: "A dapp wants to read its identity key.",
+		title: "Share an identity key?",
 	}),
 	execute: ({ context, params }) =>
 		context.identityBackend.getIdentityPublicKey({
@@ -41,5 +48,9 @@ export const getLiquidIdentityPublicKey = createWalletMethod<
 		}),
 	id: LIQUID_WALLET_RPC_METHODS.GET_IDENTITY_PUBLIC_KEY,
 	parse: parseLiquidGetIdentityPublicKeyParams,
-	review: () => null,
+	review: ({ context, params }) => {
+		requireIdentityOrigin(params.identity, context.requester?.origin);
+
+		return null;
+	},
 });

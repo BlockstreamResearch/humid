@@ -2,8 +2,8 @@ import { LIQUID_IDENTITY_CURVE } from "@humid/appkit-injected-adapter";
 import { useState } from "react";
 
 import { useHumidContext } from "@/contexts/Web3Provider/HumidProvider";
+import { DEFAULT_IDENTITY } from "@/lib/liquid";
 
-import { DEFAULT_IDENTITY } from "../../lib/constants";
 import { useMethodState } from "../../lib/method-state";
 import { useRpcCall } from "../../lib/useRpcCall";
 import { CallButton } from "../CallButton";

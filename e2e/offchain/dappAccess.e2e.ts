@@ -87,6 +87,43 @@ test("only connected dapps hear wallet events, up to the end of their session", 
 	expect(await heardByStranger()).toEqual([]);
 });
 
+test("a dapp proves an identity on its own site only", async ({ context, dapp, wallet }) => {
+	await dapp.connect();
+
+	const windows = context.pages().length;
+	const refused = await dapp.page.evaluate(() =>
+		(window as unknown as { humid: { request: (request: unknown) => Promise<unknown> } }).humid
+			.request({
+				method: "wallet_invokeMethod",
+				params: {
+					request: {
+						method: "signIdentity",
+						params: {
+							challenge: "00".repeat(32),
+							curve: "nist256p1",
+							identity: "https://bank.example/login",
+						},
+					},
+					scope: "bip122:a771da8e52ee6ad581ed1e9a99825e5b",
+				},
+			})
+			.then(
+				() => "signed",
+				(error: { data?: { reason?: string } }) => error.data?.reason,
+			),
+	);
+
+	expect(refused).toBe("identity_origin_mismatch");
+	expect(context.pages()).toHaveLength(windows);
+
+	const confirmation = wallet.nextConfirmation();
+
+	await dapp.page.getByRole("button", { name: "Prove identity" }).click();
+	await dapp.page.getByRole("dialog").getByRole("button", { name: "Prove identity" }).click();
+	await (await confirmation).approve("Sign");
+	await expect(dapp.page.getByText("Identity proven")).toBeVisible();
+});
+
 async function recordEvents(page: Page): Promise<() => Promise<string[]>> {
 	const heard = await page.evaluateHandle(() => {
 		const events: string[] = [];

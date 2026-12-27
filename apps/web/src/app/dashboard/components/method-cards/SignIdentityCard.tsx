@@ -2,8 +2,8 @@ import { LIQUID_IDENTITY_CURVE } from "@humid/appkit-injected-adapter";
 import { useState } from "react";
 
 import { useHumidContext } from "@/contexts/Web3Provider/HumidProvider";
+import { DEFAULT_IDENTITY, DEFAULT_IDENTITY_CHALLENGE } from "@/lib/liquid";
 
-import { DEFAULT_IDENTITY, DEFAULT_IDENTITY_CHALLENGE } from "../../lib/constants";
 import { useMethodState } from "../../lib/method-state";
 import { useRpcCall } from "../../lib/useRpcCall";
 import { CallButton } from "../CallButton";
@@ -29,7 +29,11 @@ export function SignIdentityCard() {
 				<TextField label="Identity URI" onChange={setIdentity} value={identity} />
 				<TextField label="Index" onChange={setIndex} value={index} />
 			</div>
-			<TextAreaField label="Challenge hex" onChange={setChallenge} value={challenge} />
+			<TextAreaField
+				label="Challenge digest (32-byte hex)"
+				onChange={setChallenge}
+				value={challenge}
+			/>
 			<CallButton
 				disabled={pending}
 				onClick={() =>

@@ -88,3 +88,24 @@ test("a review that never comes back can still be cancelled, and the next approv
 	answer("popup", id);
 	expect(await next).toEqual({ approved: true });
 });
+
+test("a request waits for a window that is slow to load", async () => {
+	const { answer, asked, bus } = popupBus();
+	let refusals = 3;
+	const slow = {
+		...bus,
+		sendMessage: (key: string, data: { id: string }) =>
+			refusals-- > 0
+				? Promise.reject(new Error(`No handler registered in 'popup' for '${key}'`))
+				: bus.sendMessage(key, data),
+	};
+	const confirmations = createConfirmationResponder(slow as never, {
+		isUnlocked: async () => true,
+		noteActivity: () => {},
+		onUnlocked: () => {},
+	});
+	const decision = confirmations.confirm({ title: "Connect this dapp?" });
+
+	answer("popup", await asked);
+	expect(await decision).toEqual({ approved: true });
+});

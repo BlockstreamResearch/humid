@@ -81,6 +81,11 @@ export class Confirmation {
 		await this.#page.getByRole("button", { exact: true, name: label }).click();
 	}
 
+	/** A request that comes earlier reuses the window instead of opening a new one. */
+	async closed(): Promise<void> {
+		await expect.poll(() => this.#page.isClosed()).toBe(true);
+	}
+
 	permission(name: RegExp): Locator {
 		return this.#page.getByRole("checkbox", { name });
 	}

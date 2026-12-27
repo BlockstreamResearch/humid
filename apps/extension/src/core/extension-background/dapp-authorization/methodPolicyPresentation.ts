@@ -9,31 +9,31 @@ export type WalletMethodPresentation = {
 
 export const WALLET_METHOD_PRESENTATION: WalletMethodPresentation[] = [
 	{
-		description: "See this account's receive addresses, including confidential ones.",
+		description: "Share this account's receive addresses, including confidential ones.",
 		id: LIQUID_WALLET_RPC_METHODS.GET_ADDRESS,
 		label: "View addresses",
 		preApprovable: true,
 	},
 	{
-		description: "See this account's asset balances.",
+		description: "Share this account's asset balances.",
 		id: LIQUID_WALLET_RPC_METHODS.GET_BALANCE,
 		label: "View balance",
 		preApprovable: true,
 	},
 	{
-		description: "See this account's individual coins (unspent outputs).",
+		description: "Share this account's individual coins (unspent outputs).",
 		id: LIQUID_WALLET_RPC_METHODS.GET_UTXOS,
 		label: "View coins",
 		preApprovable: true,
 	},
 	{
-		description: "See this account's public wallet descriptor (without blinding keys).",
+		description: "Share this account's public wallet descriptor (without blinding keys).",
 		id: LIQUID_WALLET_RPC_METHODS.GET_WALLET_DESCRIPTOR,
 		label: "Read public descriptor",
 		preApprovable: true,
 	},
 	{
-		description: "See a public key derived from this account's identity.",
+		description: "Share the identity key.",
 		id: LIQUID_WALLET_RPC_METHODS.GET_IDENTITY_PUBLIC_KEY,
 		label: "View identity key",
 		preApprovable: true,

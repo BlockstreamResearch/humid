@@ -13,6 +13,7 @@ export const WALLET_RPC_ERROR_REASONS = {
 	CONFIRMATION_UNAVAILABLE: "confirmation_unavailable",
 	INCOMPATIBLE_LOCAL_ROOT_ENTROPY: "incompatible_local_root_entropy",
 	IDENTITY_DERIVATION_FAILED: "identity_derivation_failed",
+	IDENTITY_ORIGIN_MISMATCH: "identity_origin_mismatch",
 	INTERNAL_ERROR: "internal_error",
 	INVALID_ASSET_ID: "invalid_asset_id",
 	INVALID_IDENTITY_PUBLIC_KEY: "invalid_identity_public_key",
