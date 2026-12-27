@@ -25,6 +25,9 @@ export const Default: Story = {
 
 		await expect(canvas.getByRole("heading", { name: "Create offer" })).toBeVisible();
 		await expect(canvas.getByText("Described by the dapp")).toBeVisible();
+		await expect(
+			canvas.getByText("Lend out 100 USDt against 0.005 L-BTC of collateral."),
+		).toBeVisible();
 		await expect(canvas.getByText("−0.00500052")).toBeVisible();
 		await expect(canvas.getByText("Unknown asset, raw units")).toBeVisible();
 		await expect(canvas.getByText("52 sats")).toBeVisible();
@@ -40,6 +43,7 @@ export const Default: Story = {
 		await expect(canvas.getByText("50 bytes")).toBeVisible();
 		await expect(canvas.getByText("Not this account")).toBeVisible();
 		await expect(canvas.getByText("dapp: Lender payout")).toBeVisible();
+		await expect(canvas.getByText("dapp: Collateral held until repayment")).toBeVisible();
 		await expect(canvas.getByText(PAYEE_ADDRESS)).toBeVisible();
 
 		await userEvent.click(canvas.getByRole("button", { name: /sign and send/i }));

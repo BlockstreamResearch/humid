@@ -54,6 +54,7 @@ export const LENDING_SHOWN: ShownConfirmation = {
 			address: computed(CONTRACT_ADDRESS),
 			asset: computed(LBTC),
 			kind: "program",
+			label: fromDapp("Collateral held until repayment"),
 			name: computed("lending_contract"),
 			sats: computed("500000"),
 		},
@@ -106,7 +107,11 @@ export const LENDING_SHOWN: ShownConfirmation = {
 			),
 		},
 	],
-	summary: fromDapp("Lend out 100 USDt against 0.005 L-BTC of collateral."),
+	summary: fromDapp([
+		{ text: "Lend out 100 USDt against " },
+		{ asset: LBTC, sats: "500000" },
+		{ text: " of collateral." },
+	]),
 };
 
 const atFee = (feeSats: number): ShownConfirmation => ({

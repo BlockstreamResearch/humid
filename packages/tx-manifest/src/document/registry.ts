@@ -59,7 +59,7 @@ const CONSTRUCTS = {
 		optional: SHOWN,
 		required_index: READ,
 		sequence: READ,
-		ui: SHOWN,
+		ui: READ,
 		utxo_source: READ,
 		witnesses: READ,
 	},
@@ -87,7 +87,7 @@ const CONSTRUCTS = {
 		id: READ,
 		optional: SHOWN,
 		required_index: READ,
-		ui: SHOWN,
+		ui: READ,
 	},
 	param: {
 		compute: READ,
@@ -122,7 +122,7 @@ const CONSTRUCTS = {
 	ui: {
 		group: SHOWN,
 		hide: SHOWN,
-		label: SHOWN,
+		label: READ,
 		role: SHOWN,
 	},
 	utxoType: {

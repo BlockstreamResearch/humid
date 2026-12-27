@@ -89,6 +89,15 @@ describe("what the document alone is refused for", () => {
 		expect((await refused(receive({ manifest }))).reject).toBe("unproducible-witness");
 	});
 
+	test("a leg label too long for one row", async () => {
+		const refusal = await payRefusal((action) => {
+			((action.outputs as Document[])[0] ?? {}).ui = { label: "x".repeat(65) };
+		});
+
+		expect(refusal.reject).toBe("document-fault");
+		expect(refusal.reason).toContain("longer than 64 characters");
+	});
+
 	test.each(["params", "inputs"])("an input whose id is the namespace %s", async (id) => {
 		const refusal = await payRefusal((action) => {
 			((action.inputs as Document[])[0] ?? {}).id = id;

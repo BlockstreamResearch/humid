@@ -1,4 +1,4 @@
-import type { ShownConfirmation, ShownFlowRow } from "@humid/tx-manifest";
+import type { IntentPart, ShownConfirmation, ShownFlowRow } from "@humid/tx-manifest";
 import { useState } from "react";
 
 import type { ConfirmationRenderer } from "@/common/Confirmation";
@@ -129,7 +129,20 @@ function isShown(shown: unknown): boolean {
 			shown.publishedAmounts,
 			(row) => isRecord(row) && provenancedString(row.id) && provenancedString(row.reason),
 		) &&
-		(shown.summary === undefined || provenancedString(shown.summary))
+		(shown.summary === undefined || provenanced(shown.summary, isIntent))
+	);
+}
+
+function isIntent(parts: unknown): boolean {
+	return everyRow(
+		parts,
+		(part) =>
+			isRecord(part) &&
+			(typeof part.text === "string" ||
+				(typeof part.asset === "string" &&
+					/^[0-9a-f]{64}$/.test(part.asset) &&
+					(part.sats === undefined ||
+						(typeof part.sats === "string" && UNSIGNED.test(part.sats))))),
 	);
 }
 
@@ -139,6 +152,7 @@ function isFlowRow(row: unknown): boolean {
 		ROW_KINDS.has(row.kind as string) &&
 		provenancedString(row.asset) &&
 		provenancedAmount(row.sats, UNSIGNED) &&
+		(row.label === undefined || provenancedString(row.label)) &&
 		(row.name === undefined || provenancedString(row.name)) &&
 		(row.address === undefined || provenancedString(row.address)) &&
 		(row.outputKey === undefined || provenancedString(row.outputKey)) &&
@@ -175,7 +189,7 @@ export function ProcessCtConfirmation({
 			origin={origin}
 			network={data.network}
 			title={readable(shown.action.value)}
-			statement={shown.summary?.value}
+			statement={shown.summary && intentText(shown.summary.value, assetOf)}
 			statementByDapp={shown.summary === undefined ? undefined : "Described by the dapp"}
 			footer={
 				<ConfirmationActions
@@ -266,14 +280,16 @@ function FlowDetailsRow({
 	assetOf: (id: string) => ShownAsset;
 }) {
 	const amount = assetOf(row.asset.value).amountWithLabel(BigInt(row.sats.value));
+	const labelled =
+		row.label === undefined ? {} : { note: `dapp: ${row.label.value}`, noteByDapp: true };
 
 	switch (row.kind) {
 		case "wallet": {
-			return <DetailsRow index={index} label="This account" value={amount} />;
+			return <DetailsRow index={index} label="This account" value={amount} {...labelled} />;
 		}
 
 		case "change": {
-			return <DetailsRow index={index} label="This account, change" value={amount} />;
+			return <DetailsRow index={index} label="This account, change" value={amount} {...labelled} />;
 		}
 
 		case "taproot": {
@@ -284,6 +300,7 @@ function FlowDetailsRow({
 					index={index}
 					label="Taproot output"
 					value={amount}
+					{...labelled}
 				/>
 			);
 		}
@@ -292,7 +309,7 @@ function FlowDetailsRow({
 			return (
 				<DetailsRow
 					index={index}
-					label={readable(row.name?.value ?? "Data")}
+					label={row.label?.value ?? readable(row.name?.value ?? "Data")}
 					note="Provided by the dapp"
 					noteByDapp
 					value={`${row.dataBytes ?? 0} bytes`}
@@ -302,13 +319,15 @@ function FlowDetailsRow({
 
 		// The dapp names its outputs, so a payment elsewhere gets a label only the wallet writes.
 		case "address": {
+			const named = row.label?.value ?? (row.name && readable(row.name.value));
+
 			return (
 				<DetailsRow
 					address={row.address?.value}
 					addressByDapp={row.address?.origin === "dapp"}
 					index={index}
 					label="Not this account"
-					note={row.name === undefined ? undefined : `dapp: ${readable(row.name.value)}`}
+					note={named === undefined ? undefined : `dapp: ${named}`}
 					noteByDapp
 					value={amount}
 				/>
@@ -323,10 +342,23 @@ function FlowDetailsRow({
 					index={index}
 					label={readable(row.name?.value ?? "")}
 					value={amount}
+					{...labelled}
 				/>
 			);
 		}
 	}
+}
+
+function intentText(parts: IntentPart[], assetOf: (id: string) => ShownAsset): string {
+	return parts
+		.map((part) => {
+			if ("text" in part) return part.text;
+
+			const asset = assetOf(part.asset);
+
+			return part.sats === undefined ? asset.label : asset.amountWithLabel(BigInt(part.sats));
+		})
+		.join("");
 }
 
 export function ProcessCtUnreadable({

@@ -24,7 +24,13 @@ import vaultSource from "@humid/tx-manifest/fixtures/relay/vault.simf?raw";
 
 import { LIQUID_REGTEST_LBTC_ASSET_ID } from "@/app/dashboard/lib/constants";
 
-import { Preset, type PresetOutput, type SentStep } from "./Preset";
+import {
+	Preset,
+	type PresetDocument,
+	type PresetOutput,
+	type PresetStep,
+	type SentStep,
+} from "./Preset";
 
 const WILL_STEPS = ["Fund", "Refresh"];
 const WILL = [output("last_will")];
@@ -46,15 +52,22 @@ function output(utxoType: string, vout = 0): PresetOutput {
 	return { utxoType, vout };
 }
 
-const latestIssuance = (sent: Record<string, SentStep[]>) =>
-	sent.multiasset?.findLast(({ issuances }) => issuances?.[0] !== undefined)?.issuances?.[0];
-
 const issuanceOf = (earlier?: SentStep) => {
 	const issuance = earlier?.issuances?.[0];
 
 	if (issuance === undefined) throw new Error(`${earlier?.action} returned no issuance.`);
 
 	return issuance;
+};
+
+const MULTIASSET: PresetDocument = {
+	contractSources: { "./p2pk.simf": multiassetSource },
+	manifest: multiassetManifest,
+};
+const MINT_PRINCIPAL: PresetStep = {
+	action: "MintReissuable",
+	document: MULTIASSET,
+	params: () => ({ supply: 21 }),
 };
 
 export const PRESETS = [
@@ -72,6 +85,67 @@ export const PRESETS = [
 		],
 		{ contractSources: { "./p2pk.simf": p2pkSource }, manifest: p2pkManifest },
 	),
+	new Preset(
+		"lending_v3",
+		"MintReissuable mints 21 units of a principal asset. CreateFactory makes an issuance factory. " +
+			"CreateOffer offers a loan of 10 units of the principal, at 100%, against 3,400 sats of " +
+			"collateral; CancelOffer withdraws the offer, AcceptOffer lends against the offer, " +
+			"ClaimPrincipal takes the principal, and RepayLoan pays the loan back.",
+		[
+			MINT_PRINCIPAL,
+			{ action: "CreateFactory" },
+			{
+				action: "CreateOffer",
+				after: ["CreateFactory", "CreateOffer"],
+				deployedBy: ["CreateFactory"],
+				params: (_account, earlier, sent) => {
+					const principal = sent.lending_v3?.findLast(
+						({ action }) => action === MINT_PRINCIPAL.action,
+					)?.issuances?.[0]?.issuedAsset;
+
+					return principal === undefined
+						? undefined
+						: {
+								COLLATERAL_AMOUNT: 3400,
+								COLLATERAL_ASSET_ID: LBTC,
+								FACTORY_ASSET_ID: earlier?.deployment?.FACTORY_ASSET_ID,
+								LOAN_EXPIRATION_TIME: 1,
+								PRINCIPAL_AMOUNT: 10,
+								PRINCIPAL_ASSET_ID: principal,
+								PRINCIPAL_INTEREST_RATE: 10_000,
+								PROTOCOL_FEE_KEEPER_ASSET_ID: principal,
+							};
+				},
+				spends: [output("issuance_factory", 1)],
+			},
+			{ action: "CancelOffer", after: ["CreateOffer"], spends: PENDING_V3 },
+			{ action: "AcceptOffer", after: ["CreateOffer"], spends: PENDING_V3 },
+			{
+				action: "ClaimPrincipal",
+				after: ["AcceptOffer"],
+				spends: [output("principal_asset_auth", 1)],
+			},
+			{
+				action: "RepayLoan",
+				after: ["AcceptOffer"],
+				spends: [output("lending_collateral_active")],
+			},
+		],
+		{
+			contractSources: {
+				"./asset_auth.simf": lendingV3AssetAuth,
+				"./asset_auth_vault.simf": lendingV3AssetAuthVault,
+				"./issuance_factory.simf": lendingV3Factory,
+				"./lending.simf": lendingV3Lending,
+				"./script_auth.simf": lendingV3ScriptAuth,
+			},
+			manifest: lendingV3Manifest,
+		},
+		"lending_contract",
+	),
+];
+
+export const MORE_PRESETS = [
 	new Preset(
 		"last_will",
 		"Fund locks 1,000 sats in a will held by the wallet's key, inheritable one block later.",
@@ -119,7 +193,7 @@ export const PRESETS = [
 				}),
 			},
 		],
-		{ contractSources: { "./p2pk.simf": multiassetSource }, manifest: multiassetManifest },
+		MULTIASSET,
 	),
 	new Preset(
 		"dex",
@@ -186,17 +260,17 @@ export const PRESETS = [
 	),
 	new Preset(
 		"lending_v2",
-		"Prepare splits a coin so each issuance has its own input. IssueUtilityNFTs sets up a loan of " +
-			"10 units of the asset multiasset last minted, at 10%, against 3,400 sats of collateral, " +
-			"expired from block 1. LockCollateral offers the loan; CancelOffer withdraws the offer, " +
-			"SetupLending lends against the offer; then RepayLoan and ClaimPrincipalWithInterest, or " +
-			"LiquidateAfterExpiry.",
+		"MintReissuable mints 21 units of a principal asset. Prepare splits a coin so each issuance " +
+			"has its own input. IssueUtilityNFTs sets up a loan of 10 units of the principal, at 10%, " +
+			"against 3,400 sats of collateral, expired from block 1. LockCollateral offers the loan; " +
+			"CancelOffer withdraws the offer, SetupLending lends against the offer; then RepayLoan and " +
+			"ClaimPrincipalWithInterest, or LiquidateAfterExpiry.",
 		[
+			MINT_PRINCIPAL,
 			{ action: "Prepare" },
 			{
 				action: "IssueUtilityNFTs",
-				after: ISSUING_STEPS,
-				from: "multiasset",
+				after: [MINT_PRINCIPAL.action],
 				params: (_account, earlier) => ({
 					COLLATERAL_AMOUNT: 3400,
 					COLLATERAL_ASSET_ID: LBTC,
@@ -225,61 +299,6 @@ export const PRESETS = [
 				"./script_auth.simf": lendingV2ScriptAuth,
 			},
 			manifest: lendingV2Manifest,
-		},
-		"lending_contract",
-	),
-	new Preset(
-		"lending_v3",
-		"CreateFactory makes an issuance factory. CreateOffer offers a loan of 10 units of the asset " +
-			"multiasset last minted, at 100%, against 3,400 sats of collateral; CancelOffer withdraws " +
-			"the offer, AcceptOffer lends against the offer, ClaimPrincipal takes the principal, and " +
-			"RepayLoan pays the loan back.",
-		[
-			{ action: "CreateFactory" },
-			{
-				action: "CreateOffer",
-				after: ["CreateFactory", "CreateOffer"],
-				deployedBy: ["CreateFactory"],
-				params: (_account, earlier, sent) => {
-					const principal = latestIssuance(sent)?.issuedAsset;
-
-					return principal === undefined
-						? undefined
-						: {
-								COLLATERAL_AMOUNT: 3400,
-								COLLATERAL_ASSET_ID: LBTC,
-								FACTORY_ASSET_ID: earlier?.deployment?.FACTORY_ASSET_ID,
-								LOAN_EXPIRATION_TIME: 1,
-								PRINCIPAL_AMOUNT: 10,
-								PRINCIPAL_ASSET_ID: principal,
-								PRINCIPAL_INTEREST_RATE: 10_000,
-								PROTOCOL_FEE_KEEPER_ASSET_ID: principal,
-							};
-				},
-				spends: [output("issuance_factory", 1)],
-			},
-			{ action: "CancelOffer", after: ["CreateOffer"], spends: PENDING_V3 },
-			{ action: "AcceptOffer", after: ["CreateOffer"], spends: PENDING_V3 },
-			{
-				action: "ClaimPrincipal",
-				after: ["AcceptOffer"],
-				spends: [output("principal_asset_auth", 1)],
-			},
-			{
-				action: "RepayLoan",
-				after: ["AcceptOffer"],
-				spends: [output("lending_collateral_active")],
-			},
-		],
-		{
-			contractSources: {
-				"./asset_auth.simf": lendingV3AssetAuth,
-				"./asset_auth_vault.simf": lendingV3AssetAuthVault,
-				"./issuance_factory.simf": lendingV3Factory,
-				"./lending.simf": lendingV3Lending,
-				"./script_auth.simf": lendingV3ScriptAuth,
-			},
-			manifest: lendingV3Manifest,
 		},
 		"lending_contract",
 	),

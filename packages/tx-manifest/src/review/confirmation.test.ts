@@ -30,6 +30,35 @@ const receive = (overrides: Partial<ActionRequest> = {}) =>
 const received = (manifest: Document = p2pk.manifest) => reviewed(receive({ manifest }));
 const shown = async (manifest?: Document) => (await received(manifest)).confirmation;
 
+function confidentialAt(at: number, confidential: boolean | undefined): Document {
+	return p2pk.editedAction("Receive", (action) => {
+		const output = (action.outputs as Document[])[at]!;
+
+		if (confidential === undefined) {
+			delete output.confidential;
+		} else {
+			output.confidential = confidential;
+		}
+	}).manifest;
+}
+
+const saying = (confidential: boolean | undefined) => confidentialAt(0, confidential);
+
+function changeSaying(confidential: boolean | undefined | "absent"): Document {
+	return p2pk.editedAction("Receive", (action) => {
+		const outputs = action.outputs as Document[];
+
+		outputs[0]!.confidential = confidential === true;
+
+		if (confidential === "absent") {
+			outputs.pop();
+			action.allow_change = "lbtc_only";
+		} else if (confidential !== undefined) {
+			outputs[1]!.confidential = confidential;
+		}
+	}).manifest;
+}
+
 describe("what the wallet established for itself", () => {
 	test("names which account is acting, because the wallet chose it implicitly", async () => {
 		expect((await shown()).account).toMatchObject({ origin: "computed", value: ACCOUNT });
@@ -107,8 +136,83 @@ describe("what the dapp merely said", () => {
 
 		expect((await shown(manifest)).summary).toMatchObject({
 			origin: "dapp",
-			value: `spend to ${PUBKEY}`,
+			value: [{ text: `spend to ${PUBKEY}` }],
 		});
+	});
+
+	test("and an asset it marks with :symbol is handed over as the asset, for the wallet to name", async () => {
+		const manifest = p2pk.editedAction("Receive", (action) => {
+			(action.params as Record<string, Document>).paid_in = {
+				default: POLICY_ASSET,
+				type: "liquid.asset_id",
+			};
+			action.intent = "reclaim {params.paid_in:symbol} from a key";
+		}).manifest;
+
+		expect((await shown(manifest)).summary?.value).toEqual([
+			{ text: "reclaim " },
+			{ asset: POLICY_ASSET },
+			{ text: " from a key" },
+		]);
+	});
+
+	test("and an amount next to its asset is handed over in base units, for the wallet to scale", async () => {
+		const said = async (intent: string) => {
+			const manifest = p2pk.editedAction("Receive", (action) => {
+				Object.assign(action.params as Record<string, Document>, {
+					locked: { default: "3400", type: "u64" },
+					paid_in: { default: POLICY_ASSET, type: "liquid.asset_id" },
+				});
+				action.intent = intent;
+			}).manifest;
+
+			return (await shown(manifest)).summary?.value;
+		};
+		const amount = { asset: POLICY_ASSET, sats: "3400" };
+
+		expect(await said("lock {params.locked} {params.paid_in:symbol} now")).toEqual([
+			{ text: "lock " },
+			amount,
+			{ text: " now" },
+		]);
+		expect(await said("{params.locked} of {params.paid_in:symbol}")).toEqual([amount]);
+		expect(await said("{params.locked} times {params.paid_in:symbol}")).toEqual([
+			{ text: "3400 times " },
+			{ asset: POLICY_ASSET },
+		]);
+	});
+
+	test("and a reference nothing resolves stays as the dapp wrote the reference", async () => {
+		const manifest = p2pk.editedAction("Receive", (action) => {
+			action.intent = "spend to {params.nobody:symbol}";
+		}).manifest;
+
+		expect((await shown(manifest)).summary?.value).toEqual([
+			{ text: "spend to {params.nobody:symbol}" },
+		]);
+	});
+
+	test("each leg's ui label is the dapp's, in either spelling", async () => {
+		const manifest = p2pk.editedAction("Receive", (action) => {
+			((action.inputs as Document[])[0] ?? {}).ui = { label: "the locked output", role: "spend" };
+			((action.outputs as Document[])[0] ?? {}).ui = "reclaimed funds";
+		}).manifest;
+		const model = await shown(manifest);
+
+		expect(model.inputs.find((row) => row.kind === "program")?.label).toMatchObject({
+			origin: "dapp",
+			value: "the locked output",
+		});
+		expect(model.outputs.find((row) => row.kind === "wallet")?.label).toMatchObject({
+			origin: "dapp",
+			value: "reclaimed funds",
+		});
+	});
+
+	test("and a leg without one carries no label, whatever its description says", async () => {
+		const model = await shown();
+
+		expect([...model.inputs, ...model.outputs].every((row) => row.label === undefined)).toBe(true);
 	});
 
 	test("and there is no summary where the action states no intent", async () => {
@@ -122,20 +226,6 @@ describe("what the dapp merely said", () => {
 		});
 	});
 });
-
-function confidentialAt(at: number, confidential: boolean | undefined): Document {
-	return p2pk.editedAction("Receive", (action) => {
-		const output = (action.outputs as Document[])[at]!;
-
-		if (confidential === undefined) {
-			delete output.confidential;
-		} else {
-			output.confidential = confidential;
-		}
-	}).manifest;
-}
-
-const saying = (confidential: boolean | undefined) => confidentialAt(0, confidential);
 
 describe("what a person is told about a blinded amount", () => {
 	async function blinded(manifest: Document) {
@@ -170,21 +260,6 @@ describe("what a person is told about a blinded amount", () => {
 		expect(row?.id.origin).toBe("dapp");
 	});
 });
-
-function changeSaying(confidential: boolean | undefined | "absent"): Document {
-	return p2pk.editedAction("Receive", (action) => {
-		const outputs = action.outputs as Document[];
-
-		outputs[0]!.confidential = confidential === true;
-
-		if (confidential === "absent") {
-			outputs.pop();
-			action.allow_change = "lbtc_only";
-		} else if (confidential !== undefined) {
-			outputs[1]!.confidential = confidential;
-		}
-	}).manifest;
-}
 
 describe("what a person is told about an amount this wallet published", () => {
 	async function published(manifest: Document) {

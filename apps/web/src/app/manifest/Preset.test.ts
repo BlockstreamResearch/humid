@@ -128,6 +128,17 @@ describe("a preset step's request", () => {
 		});
 	});
 
+	test("a step with its own document sends that document, without the preset's instance", () => {
+		const mint: PresetStep = {
+			action: "MintReissuable",
+			document: { contractSources: { "./p2pk.simf": "fn main() {}" }, manifest: { mint: true } },
+		};
+		const request = will.request(mint, ACCOUNT, { last_will: [funded] });
+
+		expect(request?.manifest).toEqual({ mint: true });
+		expect(request).not.toHaveProperty("instance");
+	});
+
 	test("stays closed while its params cannot be filled", () => {
 		expect(will.request({ action: "Fund", params: () => undefined }, ACCOUNT, {})).toBeUndefined();
 	});

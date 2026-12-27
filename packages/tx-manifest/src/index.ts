@@ -21,6 +21,7 @@ export type { ProgramAbi } from "./programs/program";
 export { type RejectToken, Refusal } from "./refusal";
 
 export {
+	type IntentPart,
 	type ShownConfirmation,
 	type ShownFlowRow,
 	describeOrigin,
