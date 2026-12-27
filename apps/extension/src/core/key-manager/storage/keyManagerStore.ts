@@ -50,7 +50,8 @@ async function updateUnlockedState(
 ): Promise<KeyManagerState> {
 	const run = writeQueue.then(async () => {
 		const now = Date.now();
-		const nextState = update(getUnlockedState());
+		const currentState = getUnlockedState();
+		const nextState = update(currentState);
 		const updatedState: KeyManagerState = {
 			...nextState,
 			accountModel: {
@@ -61,7 +62,9 @@ async function updateUnlockedState(
 		};
 
 		await keyManagerJsonStore.set(updatedState);
-		unlockedKeyManagerState = updatedState;
+
+		// A lock during the write stays a lock.
+		if (unlockedKeyManagerState === currentState) unlockedKeyManagerState = updatedState;
 
 		return updatedState;
 	});
