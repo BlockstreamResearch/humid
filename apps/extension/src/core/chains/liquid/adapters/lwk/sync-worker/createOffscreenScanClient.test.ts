@@ -26,11 +26,11 @@ const notListening = () => {
 
 describe("a scan sent to the offscreen document", () => {
 	test("waits for a document that is not listening yet", async () => {
-		replies.push(notListening, notListening, () => ({ ok: true, op: "scan", updateBase64: null }));
+		replies.push(notListening, notListening, () => ({ ok: true, op: "scan", updatesBase64: [] }));
 
 		await expect(
 			createOffscreenScanClient().scan({ chain: {} as never, descriptor: "" }),
-		).resolves.toEqual({ updateBytes: null });
+		).resolves.toEqual({ updates: [] });
 	});
 
 	test("fails at once for any other error", async () => {

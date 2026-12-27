@@ -1,11 +1,11 @@
 import browser from "webextension-polyfill";
 
 import { createInlineScanClient } from "@/core/chains/liquid/adapters/lwk/sync-worker/createInlineScanClient";
-import type { SyncWorkerClient } from "@/core/chains/liquid/adapters/lwk/sync-worker/createWorkerScanClient";
 import {
 	isOffscreenScanMessage,
 	type OffscreenScanResponse,
 } from "@/core/chains/liquid/adapters/lwk/sync-worker/offscreenProtocol";
+import type { SyncWorkerClient } from "@/core/chains/liquid/adapters/lwk/sync-worker/SyncWorkerClient";
 import { bytesToBase64 } from "@/helpers/base64";
 
 let client: SyncWorkerClient | null = null;
@@ -21,25 +21,19 @@ browser.runtime.onMessage.addListener((message) => {
 
 	return (async (): Promise<OffscreenScanResponse> => {
 		try {
-			if (message.op === "scan") {
-				const { updateBytes } = await getScanClient().scan(message.input);
+			const scans = getScanClient();
 
-				return {
-					ok: true,
-					op: "scan",
-					updateBase64: updateBytes ? bytesToBase64(updateBytes) : null,
-				};
+			switch (message.op) {
+				case "readActivity":
+					return { ...(await scans.readActivity(message.input)), ok: true, op: "readActivity" };
+				case "scan": {
+					const { updates } = await scans.scan(message.input);
+
+					return { ok: true, op: "scan", updatesBase64: updates.map(bytesToBase64) };
+				}
+				case "scanAndRead":
+					return { ...(await scans.scanAndRead(message.input)), ok: true, op: "scanAndRead" };
 			}
-
-			if (message.op === "readActivity") {
-				const page = await getScanClient().readActivity(message.input);
-
-				return { items: page.items, nextCursor: page.nextCursor, ok: true, op: "readActivity" };
-			}
-
-			const result = await getScanClient().scanAndRead(message.input);
-
-			return { ...result, ok: true, op: "scanAndRead" };
 		} catch (error) {
 			return { error: error instanceof Error ? error.message : String(error), ok: false };
 		}
