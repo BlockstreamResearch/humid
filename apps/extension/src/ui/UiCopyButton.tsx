@@ -1,8 +1,8 @@
 import { CheckmarkCircle02Icon, Copy01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-const COPIED_RESET_MS = 1500;
+import { useCopyToClipboard } from "@/helpers/clipboard";
 
 type UiCopyButtonProps = {
 	value: string;
@@ -12,28 +12,10 @@ type UiCopyButtonProps = {
 };
 
 export function UiCopyButton({ value, label = "Copy", className, children }: UiCopyButtonProps) {
-	const [copied, setCopied] = useState(false);
-	const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	useEffect(() => {
-		return () => {
-			if (timeoutRef.current) clearTimeout(timeoutRef.current);
-		};
-	}, []);
-
-	const handleCopy = async () => {
-		try {
-			await navigator.clipboard?.writeText?.(value);
-		} catch {
-			return; // don't flash a false acknowledgement if the write was rejected
-		}
-		setCopied(true);
-		if (timeoutRef.current) clearTimeout(timeoutRef.current);
-		timeoutRef.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
-	};
+	const { copied, copy } = useCopyToClipboard();
 
 	return (
-		<button className={className} onClick={handleCopy} type="button">
+		<button className={className} onClick={() => void copy(value)} type="button">
 			{typeof children === "function"
 				? children(copied)
 				: (children ?? (

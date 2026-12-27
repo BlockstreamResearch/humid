@@ -54,18 +54,6 @@
 		"smplx/**",
 		"**/dist/**",
 		"node_modules/**",
-		"apps/extension/public/**",
-		"apps/extension/src/ui/UiBreadcrumb.tsx",
-		"apps/extension/src/ui/UiButtonGroup.tsx",
-		"apps/extension/src/ui/UiCalendar/**",
-		"apps/extension/src/ui/UiChart.tsx",
-		"apps/extension/src/ui/UiDock.tsx",
-		"apps/extension/src/ui/UiFileUpload.tsx",
-		"apps/extension/src/ui/UiInputGroupSubmit.tsx",
-		"apps/extension/src/ui/UiItem.tsx",
-		"apps/extension/src/ui/UiMarkdown/**",
-		"apps/extension/src/ui/UiPagination.tsx",
-		"apps/extension/src/ui/UiSidebar.tsx",
-		"apps/extension/src/ui/UiToggleGroup.tsx"
+		"apps/extension/public/**"
 	]
 }

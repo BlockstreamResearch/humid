@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Page } from "@/common/Page";
 import type { AccountGroupId } from "@/core/accounts/application/account-registry/model/identifiers";
+import { useCopyToClipboard } from "@/helpers/clipboard";
 import { cn } from "@/theme/utils.ts";
 import { UiButtonVariants } from "@/ui/UiButton/base";
 
@@ -17,7 +18,7 @@ const CLIPBOARD_CLEAR_MS = 60_000;
 
 export function RecoveryPhraseView({ accountGroupId, phrase }: RecoveryPhraseViewProps) {
 	const [hidden, setHidden] = useState(true);
-	const [copied, setCopied] = useState(false);
+	const { copied, copy } = useCopyToClipboard();
 	const onClipboard = useRef(false);
 	const words = phrase.trim().split(/\s+/u);
 
@@ -32,11 +33,9 @@ export function RecoveryPhraseView({ accountGroupId, phrase }: RecoveryPhraseVie
 	useEffect(() => clearClipboard, []);
 
 	const handleCopy = () => {
-		setCopied(true);
 		onClipboard.current = true;
-		void navigator.clipboard?.writeText(phrase).catch(() => undefined);
+		void copy(phrase);
 		globalThis.setTimeout(clearClipboard, CLIPBOARD_CLEAR_MS);
-		globalThis.setTimeout(() => setCopied(false), 1500);
 	};
 
 	return (
