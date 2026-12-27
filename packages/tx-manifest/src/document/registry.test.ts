@@ -10,8 +10,8 @@ describe("the constructs a document declares", () => {
 	});
 
 	test("report what the format defines and this wallet does not implement yet", () => {
-		expect(findings({ actions: { Pay: { on_post_broadcast: { set: {} } } } })).toEqual([
-			{ at: "action Pay", key: "on_post_broadcast", state: "unimplemented" },
+		expect(findings({ actions: { Pay: { outputs: [{ condition: "true" }] } } })).toEqual([
+			{ at: "action Pay / output #1", key: "condition", state: "unimplemented" },
 		]);
 	});
 

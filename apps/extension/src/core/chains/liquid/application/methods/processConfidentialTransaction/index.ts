@@ -156,9 +156,7 @@ export const createProcessLiquidConfidentialTransaction = (
 			const { feeSats, hex, txid } = signed;
 			const result = { feeSats: feeSats.toString(), transactionHex: hex, txid };
 			const created = {
-				...(review.createdInstance === undefined
-					? {}
-					: { deployment: review.createdInstance.fields }),
+				...(review.deployment === undefined ? {} : { deployment: review.deployment }),
 				...(review.issuances.length === 0 ? {} : { issuances: review.issuances.map(issuanceOf) }),
 			};
 

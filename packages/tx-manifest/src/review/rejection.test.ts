@@ -40,11 +40,11 @@ describe("what the document alone is refused for", () => {
 
 	test("a construct the format defines and this wallet does not implement", async () => {
 		const refusal = await payRefusal((action) => {
-			action.on_post_broadcast = { set: {} };
+			((action.outputs as Document[])[0] ?? {}).condition = "true";
 		});
 
 		expect(refusal.reject).toBe("unimplemented-construct");
-		expect(refusal.reason).toContain("on_post_broadcast");
+		expect(refusal.reason).toContain("condition");
 	});
 
 	test("a key the format does not define", async () => {

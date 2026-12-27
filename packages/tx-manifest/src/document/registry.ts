@@ -15,7 +15,7 @@ const CONSTRUCTS = {
 		description: SHOWN,
 		inputs: READ,
 		intent: SHOWN,
-		on_post_broadcast: UNIMPLEMENTED,
+		on_post_broadcast: READ,
 		on_pre_broadcast: READ,
 		outputs: READ,
 		params: READ,

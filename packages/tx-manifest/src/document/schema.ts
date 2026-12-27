@@ -130,6 +130,7 @@ const action = z.object({
 		.optional(),
 	inputs: z.array(input).default([]),
 	intent: z.string().optional(),
+	on_post_broadcast: hook.optional(),
 	on_pre_broadcast: hook.optional(),
 	outputs: z.array(output).default([]),
 	params: z.record(z.string(), param).default({}),
