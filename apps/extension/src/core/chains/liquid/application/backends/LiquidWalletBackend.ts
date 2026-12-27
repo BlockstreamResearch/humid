@@ -92,7 +92,6 @@ export type LiquidUtxoSnapshot = {
 	derivationPath?: string;
 	rawAssetId: string;
 	scriptPubKey: string;
-	spendable: boolean;
 	txid: string;
 	txOut: string;
 	vout: number;

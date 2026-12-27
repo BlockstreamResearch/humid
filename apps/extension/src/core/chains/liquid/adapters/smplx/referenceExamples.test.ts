@@ -202,7 +202,6 @@ function wallet(asset: string, amount: string, txid = asset) {
 	return {
 		amount,
 		scriptPubKeyHex: WALLET_SCRIPT,
-		spendable: true,
 		txOut: explicitTxOut(WALLET_SCRIPT, asset, amount),
 		txid,
 		vout: 1,
@@ -297,7 +296,6 @@ function coinsOf(hex: string, asset: string): SelectableUtxo[] {
 
 		const coin = {
 			scriptPubKeyHex: WALLET_SCRIPT,
-			spendable: true,
 			txOut: chainTxOut(hex, vout).txOutHex,
 			txid,
 			vout,

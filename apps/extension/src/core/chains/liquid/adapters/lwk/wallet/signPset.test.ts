@@ -404,7 +404,6 @@ function holding(
 	outpoint: Lwk.OutPoint,
 	txOut: Lwk.TxOut,
 	secrets: Lwk.TxOutSecrets,
-	spendable = true,
 ): LiquidUtxoSnapshot {
 	const confidential = txOut.isPartiallyBlinded();
 	return {
@@ -421,7 +420,6 @@ function holding(
 		confidential,
 		rawAssetId: secrets.asset().toString(),
 		scriptPubKey: script.toString(),
-		spendable,
 		txid: outpoint.txid().toString(),
 		txOut: hexOf(txOut),
 		vout: outpoint.vout(),
@@ -448,17 +446,10 @@ function holdFixtureInputs(pset: Lwk.Pset) {
 	});
 }
 
-function explicitFunding(spendable = true) {
+function explicitFunding() {
 	const previous = fixture(11_000n, undefined, false).extractTx();
 	const outpoint = lwk.OutPoint.fromParts(previous.txid(), 2);
-	coins = [
-		holding(
-			outpoint,
-			previous.outputs[2]!,
-			lwk.TxOutSecrets.fromExplicit(asset, 10_000n),
-			spendable,
-		),
-	];
+	coins = [holding(outpoint, previous.outputs[2]!, lwk.TxOutSecrets.fromExplicit(asset, 10_000n))];
 	return fixture(10_000n, previous.outputs[2], true, true, outpoint);
 }
 
@@ -710,13 +701,6 @@ describe("mixed-input PSET signing", () => {
 
 		expect(result.inputs()[2].previousScriptPubkey()?.toString()).toBe(script.toString());
 		expect(result.extractTx().outputs[2].unblind(blindingKey).value()).toBe(9_000n);
-	});
-
-	test("does not hydrate an unconfirmed explicit wallet output", async () => {
-		await expect(sign(explicitFunding(false))).rejects.toThrow(
-			"Every input needs its witness UTXO before blinding.",
-		);
-		expect(signedSource).toBe("");
 	});
 
 	test("rejects missing witness UTXOs for unknown inputs", async () => {

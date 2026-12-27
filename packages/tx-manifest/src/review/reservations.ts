@@ -158,9 +158,9 @@ export class Reservations {
 		}
 
 		const smallestFirst = asset === this.#context.policyAsset;
-		const ordered = byOutpoint(
-			this.#context.holdings(asset).filter((utxo) => utxo.spendable),
-		).toSorted((one, other) => bySize(toSats(one), toSats(other), smallestFirst));
+		const ordered = byOutpoint(this.#context.holdings(asset)).toSorted((one, other) =>
+			bySize(toSats(one), toSats(other), smallestFirst),
+		);
 
 		this.#pools.set(asset, ordered);
 

@@ -75,10 +75,7 @@ export function fundAssets(entries: AssetEntry[], context: AssetFundingContext):
 }
 
 function shortOf(asset: string, needed: bigint, pool: SelectableUtxo[]): string {
-	const usable = byOutpoint(pool.filter((utxo) => utxo.spendable)).reduce(
-		(sum, utxo) => sum + toSats(utxo),
-		0n,
-	);
+	const usable = byOutpoint(pool).reduce((sum, utxo) => sum + toSats(utxo), 0n);
 
 	return `This action pays ${needed} of ${asset}, and this account holds ${usable} of that asset.`;
 }

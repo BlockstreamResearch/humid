@@ -6,7 +6,6 @@ import { type SelectableUtxo, selectCoins } from "./coinSelection";
 function utxo(amount: string, overrides: Partial<SelectableUtxo> = {}): SelectableUtxo {
 	return {
 		amount,
-		spendable: true,
 		txOut: "00",
 		txid: amount.padStart(64, "0"),
 		vout: 0,
@@ -30,12 +29,6 @@ describe("selectCoins", () => {
 
 	test("refuses when the account cannot cover the target", () => {
 		expect(refusalOf(() => selectCoins([utxo("50000")], 50_001n)).reject).toBe("shortfall");
-	});
-
-	test("ignores what the wallet says it cannot spend", () => {
-		expect(
-			refusalOf(() => selectCoins([utxo("90000", { spendable: false })], 50_000n)).reject,
-		).toBe("shortfall");
 	});
 
 	test("refuses to fund nothing", () => {
@@ -83,12 +76,11 @@ describe("selectCoins", () => {
 					{
 						amount: "1000000",
 						confidential: true,
-						spendable: true,
 						txOut: "00",
 						txid: "a".repeat(64),
 						vout: 0,
 					},
-					{ amount: "5000", spendable: true, txOut: "00", txid: "b".repeat(64), vout: 0 },
+					{ amount: "5000", txOut: "00", txid: "b".repeat(64), vout: 0 },
 				],
 				4000n,
 			);
@@ -102,12 +94,11 @@ describe("selectCoins", () => {
 					{
 						amount: "1000000",
 						confidential: true,
-						spendable: true,
 						txOut: "00",
 						txid: "a".repeat(64),
 						vout: 0,
 					},
-					{ amount: "500", spendable: true, txOut: "00", txid: "b".repeat(64), vout: 0 },
+					{ amount: "500", txOut: "00", txid: "b".repeat(64), vout: 0 },
 				],
 				4000n,
 			);
@@ -117,10 +108,7 @@ describe("selectCoins", () => {
 
 		test("and still refuses when everything it holds is short", () => {
 			const result = refusalOf(() =>
-				selectCoins(
-					[{ amount: "500", spendable: true, txOut: "00", txid: "b".repeat(64), vout: 0 }],
-					4000n,
-				),
+				selectCoins([{ amount: "500", txOut: "00", txid: "b".repeat(64), vout: 0 }], 4000n),
 			);
 
 			expect(result.reason).toContain("500");
@@ -129,7 +117,6 @@ describe("selectCoins", () => {
 		test("takes an outpoint once, however many objects describe the outpoint", () => {
 			const duplicated = {
 				amount: "900",
-				spendable: true,
 				txOut: "00",
 				txid: "a".repeat(64),
 				vout: 0,
@@ -138,7 +125,7 @@ describe("selectCoins", () => {
 				[
 					duplicated,
 					{ ...duplicated },
-					{ amount: "900", spendable: true, txOut: "00", txid: "b".repeat(64), vout: 0 },
+					{ amount: "900", txOut: "00", txid: "b".repeat(64), vout: 0 },
 				],
 				1700n,
 			);

@@ -98,7 +98,7 @@ export function utxo(
 	txid = FUNDING_TXID,
 	overrides: Partial<SelectableUtxo> = {},
 ): SelectableUtxo {
-	return { amount, spendable: true, txOut: "00", txid, vout: 0, ...overrides };
+	return { amount, txOut: "00", txid, vout: 0, ...overrides };
 }
 
 export function chainHolding(scriptPubKeyHex = DERIVED_SCRIPT, amountSats = "50000"): ReadTxOut {

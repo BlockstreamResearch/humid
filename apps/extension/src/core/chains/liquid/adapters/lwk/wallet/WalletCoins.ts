@@ -10,11 +10,7 @@ export class WalletCoins {
 	private readonly byOutpoint: Map<string, LiquidUtxoSnapshot>;
 
 	constructor(coins: LiquidUtxoSnapshot[]) {
-		this.byOutpoint = new Map(
-			coins
-				.filter((coin) => coin.confidential || coin.spendable)
-				.map((coin) => [`${coin.txid}:${coin.vout}`, coin]),
-		);
+		this.byOutpoint = new Map(coins.map((coin) => [`${coin.txid}:${coin.vout}`, coin]));
 	}
 
 	static of(wollet: Wollet): WalletCoins {

@@ -11,7 +11,6 @@ const TOKEN = "aa".repeat(32);
 function utxo(amount: string, overrides: Partial<SelectableUtxo> = {}): SelectableUtxo {
 	return {
 		amount,
-		spendable: true,
 		txid: amount.padStart(64, "0"),
 		txOut: "00",
 		vout: 0,
