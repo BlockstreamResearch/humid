@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { dappSessionsClient } from "@/core/dapp-sessions/client";
-import type { ConnectedDappView, DappSessionSetPolicyInput } from "@/core/dapp-sessions/model";
+import type { ConnectedDappView } from "@/core/dapp-sessions/model";
 
 export const DAPP_SESSIONS_QUERY_KEY = ["dappSessions"] as const;
 
@@ -47,13 +47,7 @@ export function useConnectedDapps(accountGroupId?: string) {
 		revokingKey: revokeMutation.isPending ? revokeMutation.variables.sessionId : null,
 		setMethodSilent,
 		settingMethod: setPolicyMutation.isPending
-			? setPolicyTargetMethod(setPolicyMutation.variables)
+			? (Object.keys(setPolicyMutation.variables.methods)[0] ?? null)
 			: null,
 	};
-}
-
-function setPolicyTargetMethod(variables: DappSessionSetPolicyInput | undefined): string | null {
-	if (!variables) return null;
-
-	return Object.keys(variables.methods)[0] ?? null;
 }

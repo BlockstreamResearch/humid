@@ -3,7 +3,7 @@
 import * as smplxWasmBindings from "smplx-wasm/smplx_wasm_bg.js";
 import smplxWasmUrl from "smplx-wasm/smplx_wasm_bg.wasm?url";
 
-export type SmplxWasmModule = typeof import("smplx-wasm");
+type SmplxWasmModule = typeof import("smplx-wasm");
 
 export type SmplxElements = SmplxWasmModule["elements"];
 

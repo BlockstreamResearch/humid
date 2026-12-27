@@ -59,7 +59,6 @@ export type LiquidAccountRuntime = {
 		rawAssetId: string | null,
 		cursor: string | null,
 	) => Promise<LiquidActivityPage>;
-	/** Drops every account's wallet log, for when accounts are removed. */
 	forgetScans: () => Promise<void>;
 	getReceiveAddress: (input: ResolveLiquidWalletAccountInput) => Promise<LiquidReceiveAddress>;
 	inspectTransfer: (
@@ -68,7 +67,6 @@ export type LiquidAccountRuntime = {
 	) => Promise<LiquidPopupTransferReview>;
 	resolveAccountIdentifier: (input: ResolveLiquidWalletAccountInput) => Promise<string>;
 	resolveScanTarget: (input: ResolveLiquidWalletAccountInput) => Promise<LiquidScanTarget>;
-	/** A forced scan skips the recent result, for a refresh asked for by hand. */
 	scanPortfolio: (
 		target: LiquidScanTarget,
 		options?: { force: boolean },

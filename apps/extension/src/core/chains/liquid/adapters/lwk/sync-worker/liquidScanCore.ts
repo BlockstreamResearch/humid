@@ -11,16 +11,13 @@ import { createLwkNetwork, type LwkNetwork } from "../createLwkNetwork";
 import { loadLwkWasm, type LwkWasmModule } from "../loadLwkWasm";
 import { readOwnedWalletUtxos, sumByAsset } from "../wallet/readOwnedWalletUtxos";
 import { readWalletActivity } from "../wallet/readWalletData";
-import { type AssetMetadata, resolveIssuedAssetMetadata } from "../wallet/resolveAssetMetadata";
+import { resolveIssuedAssetMetadata } from "../wallet/resolveAssetMetadata";
+import type { AssetMetadata } from "../wallet/verifyRegistryEntry";
 import type { FreshScanTiming } from "./FreshScan";
 import { RATE_LIMITED, TOO_SLOW } from "./scanErrors";
 import { StoredWalletLogs } from "./StoredWalletLogs";
 import type { ExpireScansInput, ReadActivityInput, ScanInput } from "./SyncWorkerClient";
 import { WalletLog } from "./WalletLog";
-
-export type LiquidScanInput = ScanInput & { id: number };
-
-export type LiquidReadActivityInput = ReadActivityInput & { id: number };
 
 // Without registry metadata the decimals are unknown, so amounts stay in raw units.
 const UNKNOWN_ASSET_DECIMALS = 0;
@@ -34,7 +31,6 @@ const SCAN_TIMING: FreshScanTiming = {
 	tooSlow: () => new Error(TOO_SLOW),
 };
 
-// Past this many updates LWK merges the log into one update.
 const WALLET_LOG_MERGE_THRESHOLD = 10;
 
 const storedLogs = StoredWalletLogs.open();
@@ -45,7 +41,7 @@ function walletLogKey({ chain, descriptor }: ExpireScansInput): string {
 	return `${chain.id}:${chain.settings.backend.url}:${chain.settings.policyAsset ?? ""}:${descriptor}`;
 }
 
-export async function scanUpdates(input: LiquidScanInput): Promise<Uint8Array[]> {
+export async function scan(input: ScanInput): Promise<Uint8Array[]> {
 	const { log } = await syncedLog(input);
 
 	return log.updates;
@@ -56,7 +52,6 @@ export function expireScans(input: ExpireScansInput): void {
 	walletLogs.get(walletLogKey(input))?.expire();
 }
 
-/** A removed account leaves no wallet history behind, in memory or on disk. */
 export async function forgetScans(): Promise<void> {
 	for (const log of walletLogs.values()) log.forget();
 
@@ -64,7 +59,7 @@ export async function forgetScans(): Promise<void> {
 	await storedLogs?.clear();
 }
 
-export async function scanAndRead(input: LiquidScanInput): Promise<LiquidWalletSnapshot> {
+export async function scanAndRead(input: ScanInput): Promise<LiquidWalletSnapshot> {
 	const scanStartedAt = Date.now();
 	const { log, lwk, network } = await syncedLog(input);
 	const utxos = readOwnedWalletUtxos(log.wollet);
@@ -73,7 +68,7 @@ export async function scanAndRead(input: LiquidScanInput): Promise<LiquidWalletS
 
 	logger.debug("[liquid-sync] scanAndRead done", {
 		assetCount: assets.length,
-		id: input.id,
+		chainId: input.chain.id,
 		ms: Date.now() - scanStartedAt,
 		utxoCount: utxos.length,
 	});
@@ -81,7 +76,7 @@ export async function scanAndRead(input: LiquidScanInput): Promise<LiquidWalletS
 	return { assets, utxos };
 }
 
-export function readActivity(input: LiquidReadActivityInput): LiquidActivityPage {
+export function readActivity(input: ReadActivityInput): LiquidActivityPage {
 	const log = walletLogs.get(walletLogKey(input));
 
 	if (!log) return { items: [], nextCursor: null };
@@ -94,7 +89,7 @@ export function readActivity(input: LiquidReadActivityInput): LiquidActivityPage
 	return { items, nextCursor: nextOffset < all.length ? String(nextOffset) : null };
 }
 
-async function syncedLog(input: LiquidScanInput) {
+async function syncedLog(input: ScanInput) {
 	const lwk = await loadLwkWasm();
 	const network = createLwkNetwork(lwk, input.chain);
 	const logKey = walletLogKey(input);
@@ -116,14 +111,14 @@ async function syncedLog(input: LiquidScanInput) {
 		const client = createLwkBlockchainClient(lwk, input.chain, network);
 		const scanStartedAt = Date.now();
 
-		logger.debug("[liquid-sync] fullScan…", { chainId: input.chain.id, id: input.id });
+		logger.debug("[liquid-sync] fullScan…", { chainId: input.chain.id });
 
 		try {
 			const update = await client.fullScan(wollet);
 
 			logger.debug("[liquid-sync] fullScan done", {
+				chainId: input.chain.id,
 				hasUpdate: Boolean(update),
-				id: input.id,
 				ms: Date.now() - scanStartedAt,
 			});
 

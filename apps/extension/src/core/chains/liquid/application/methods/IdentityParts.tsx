@@ -1,7 +1,7 @@
 import { UserCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { ConfirmationSection } from "@/common/Confirmation/ConfirmationParts";
+import { ConfirmationSection, TextBlock } from "@/common/Confirmation/ConfirmationParts";
 
 export function IdentitySection({ identity, index }: { identity: string; index: number }) {
 	const { name, scope } = describe(identity, index);
@@ -16,6 +16,28 @@ export function IdentitySection({ identity, index }: { identity: string; index: 
 				</span>
 			</div>
 		</ConfirmationSection>
+	);
+}
+
+/** Text the dapp sent as hex, or the fingerprint of bytes that are not readable text. */
+export function HexText({
+	fingerprint,
+	text,
+	title,
+}: {
+	fingerprint: string;
+	text?: string;
+	title: string;
+}) {
+	return (
+		<TextBlock title={title} byDapp>
+			{text ?? (
+				<span className="flex flex-col gap-1">
+					<span className="text-muted-foreground text-xs">Not readable text. The fingerprint:</span>
+					<Fingerprint value={fingerprint} />
+				</span>
+			)}
+		</TextBlock>
 	);
 }
 

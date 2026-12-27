@@ -8,7 +8,7 @@ type LwkUpdate = InstanceType<LwkWasmModule["Update"]>;
 type Scan = (wollet: LwkWollet) => Promise<LwkUpdate | undefined>;
 
 /** The store LWK's `WolletBuilder.withExperimentalStore` writes updates to, keyed by index. */
-export type LwkUpdatesStore = {
+type LwkUpdatesStore = {
 	get: (key: string) => Uint8Array | null;
 	isPersisted: () => boolean;
 	put: (key: string, value: Uint8Array) => void;
@@ -29,7 +29,7 @@ export type WalletLogStorage = {
 	save: (changes: Changes, options: { replace: boolean }) => void;
 };
 
-export type WalletLogOptions = { storage?: WalletLogStorage; timing: FreshScanTiming };
+type WalletLogOptions = { storage?: WalletLogStorage; timing: FreshScanTiming };
 
 /**
  * An account's wallet together with the ordered LWK updates that build it from empty.

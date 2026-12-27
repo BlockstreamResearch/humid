@@ -30,7 +30,7 @@ describe("a scan sent to the offscreen document", () => {
 
 		await expect(
 			createOffscreenScanClient().scan({ chain: {} as never, descriptor: "" }),
-		).resolves.toEqual({ updates: [] });
+		).resolves.toEqual([]);
 	});
 
 	test("fails at once for any other error", async () => {

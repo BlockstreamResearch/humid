@@ -166,19 +166,17 @@ function buildTransfer(
 	const { wollet } = getLwkImplementation(account);
 	const assemble = (explicit: ExternalUtxo[]) =>
 		assembleTransfer(lwk, account, params, rawAssetId, feeRateSatsPerKvb, explicit);
-	const assembleWithExplicit = () =>
-		assemble(explicitWalletCoins(lwk, wollet, [rawAssetId, account.rawPolicyAssetId]));
 
 	try {
-		if (isSendAll(account, params, rawAssetId)) return assembleWithExplicit();
-
-		try {
-			return assemble([]);
-		} catch (error) {
-			if (!isInsufficientFunds(error)) throw error;
-
-			return assembleWithExplicit();
+		if (!isSendAll(account, params, rawAssetId)) {
+			try {
+				return assemble([]);
+			} catch (error) {
+				if (!isInsufficientFunds(error)) throw error;
+			}
 		}
+
+		return assemble(explicitWalletCoins(lwk, wollet, [rawAssetId, account.rawPolicyAssetId]));
 	} catch (error) {
 		if (error instanceof WalletRpcInvalidParamsError) {
 			throw error;

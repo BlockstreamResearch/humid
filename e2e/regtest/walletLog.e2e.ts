@@ -51,7 +51,7 @@ async function scannerRequests(page: Page): Promise<{ histories: number; transac
 	};
 }
 
-test("a stored wallet log spares a restarted scanner the history, and leaves with its account", async ({
+test("a restarted scanner reuses the stored wallet log, and removing the account deletes the log", async ({
 	context,
 	wallet,
 }) => {

@@ -75,7 +75,7 @@ async function updateUnlockedState(
 
 		await keyManagerJsonStore.set(updatedState);
 
-		// A lock during the write stays a lock.
+		// The wallet may have been locked during the write.
 		if (unlockedKeyManagerState === currentState) replaceUnlockedState(updatedState);
 
 		return updatedState;

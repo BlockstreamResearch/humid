@@ -9,12 +9,11 @@ import type { WalletLogStorage } from "./WalletLog";
 const DB_NAME = "humid-wallet-logs";
 const STORE = "updates";
 
-/** The wallet logs on disk, each update encrypted to its account's descriptor, so a browser restart does not refetch the whole history. */
+/** The wallet logs on disk, each update encrypted to its account's descriptor. */
 export class StoredWalletLogs {
 	#db: Promise<IDBDatabase> | null = null;
 	#writes: Promise<void> = Promise.resolve();
 
-	/** None where the context has no IndexedDB. */
 	static open(): StoredWalletLogs | undefined {
 		return typeof indexedDB === "undefined" ? undefined : new StoredWalletLogs();
 	}

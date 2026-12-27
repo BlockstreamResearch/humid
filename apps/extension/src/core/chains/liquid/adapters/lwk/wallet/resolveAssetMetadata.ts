@@ -4,8 +4,6 @@ import type { LwkNetwork } from "../createLwkNetwork";
 import type { LwkWasmModule } from "../loadLwkWasm";
 import { type AssetMetadata, verifyRegistryEntry } from "./verifyRegistryEntry";
 
-export type { AssetMetadata } from "./verifyRegistryEntry";
-
 const REGISTRY_TIMEOUT_MS = 10_000;
 const REGISTRY_CONCURRENCY = 4;
 // A missing or unverifiable entry is kept for the session; only a failed request is tried again.

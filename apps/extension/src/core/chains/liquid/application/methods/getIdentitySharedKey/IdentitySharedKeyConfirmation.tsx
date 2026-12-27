@@ -8,10 +8,9 @@ import {
 	ConfirmationSection,
 	DappProvided,
 	FactRow,
-	TextBlock,
 } from "@/common/Confirmation/ConfirmationParts";
 
-import { Fingerprint, IdentitySection } from "../IdentityParts";
+import { Fingerprint, HexText, IdentitySection } from "../IdentityParts";
 
 export const IDENTITY_SHARED_KEY_CONFIRMATION_KIND = "liquid.getIdentitySharedKey";
 
@@ -59,16 +58,7 @@ export function IdentitySharedKeyConfirmation({
 					</span>
 				</div>
 			</ConfirmationSection>
-			<TextBlock title="Purpose" byDapp>
-				{data.kdfInfoText ?? (
-					<span className="flex flex-col gap-1">
-						<span className="text-muted-foreground text-xs">
-							Not readable text. The fingerprint:
-						</span>
-						<Fingerprint value={data.kdfInfoFingerprint} />
-					</span>
-				)}
-			</TextBlock>
+			<HexText title="Purpose" text={data.kdfInfoText} fingerprint={data.kdfInfoFingerprint} />
 			<ConfirmationDetails>
 				<DetailsGroup>
 					<FactRow label="Identity, as requested" value={data.identity} mono />

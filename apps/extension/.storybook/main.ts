@@ -13,20 +13,18 @@ function flatten(plugins: PluginOption[]): PluginOption[] {
 	return (plugins as unknown[]).flat(Number.POSITIVE_INFINITY) as PluginOption[];
 }
 
-function stripProjectOnlyPlugins(plugins: PluginOption[]): PluginOption[] {
-	return flatten(plugins).filter((plugin) => {
-		if (!plugin || typeof plugin !== "object" || !("name" in plugin)) return true;
+function nameOf(plugin: PluginOption): string {
+	return plugin && typeof plugin === "object" && "name" in plugin ? plugin.name : "";
+}
 
-		return !EXCLUDED_PLUGIN_HINTS.some((hint) => plugin.name.includes(hint));
-	});
+function stripProjectOnlyPlugins(plugins: PluginOption[]): PluginOption[] {
+	return flatten(plugins).filter(
+		(plugin) => !EXCLUDED_PLUGIN_HINTS.some((hint) => nameOf(plugin).includes(hint)),
+	);
 }
 
 function hasPlugin(plugins: PluginOption[], hint: string): boolean {
-	return flatten(plugins).some((plugin) => {
-		return Boolean(plugin) && typeof plugin === "object" && plugin !== null && "name" in plugin
-			? plugin.name.includes(hint)
-			: false;
-	});
+	return flatten(plugins).some((plugin) => nameOf(plugin).includes(hint));
 }
 
 const config: StorybookConfig = {

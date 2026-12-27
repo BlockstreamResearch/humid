@@ -13,7 +13,7 @@ export function ConnectedDappRows({
 	dapps: ConnectedDappView[];
 	isError: boolean;
 	isLoading: boolean;
-	renderRow: (dapp: ConnectedDappView, key: string) => ReactNode;
+	renderRow: (dapp: ConnectedDappView) => ReactNode;
 }) {
 	if (isLoading) {
 		return <ListMessage>Loading connected dapps…</ListMessage>;
@@ -35,9 +35,7 @@ export function ConnectedDappRows({
 		);
 	}
 
-	return (
-		<div className="flex flex-col">{dapps.map((dapp) => renderRow(dapp, dapp.sessionId))}</div>
-	);
+	return <div className="flex flex-col">{dapps.map(renderRow)}</div>;
 }
 
 function ListMessage({ children }: { children: ReactNode }) {

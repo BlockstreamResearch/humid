@@ -1,7 +1,6 @@
 import type {
-	LiquidActivityEntry,
-	LiquidAssetBalance,
-	LiquidUtxoSnapshot,
+	LiquidActivityPage,
+	LiquidWalletSnapshot,
 } from "../../../application/backends/LiquidWalletBackend";
 import type { ExpireScansInput, ReadActivityInput, ScanInput } from "./SyncWorkerClient";
 
@@ -26,22 +25,11 @@ export type OffscreenScanMessage =
 	  };
 
 export type OffscreenScanResponse =
-	| {
-			assets: LiquidAssetBalance[];
-			ok: true;
-			op: "scanAndRead";
-			utxos: LiquidUtxoSnapshot[];
-	  }
 	| { error: string; ok: false }
-	| {
-			items: LiquidActivityEntry[];
-			nextCursor: string | null;
-			ok: true;
-			op: "readActivity";
-	  }
-	| { ok: true; op: "expireScans" }
-	| { ok: true; op: "forgetScans" }
-	| { ok: true; op: "scan"; updatesBase64: string[] };
+	| { ok: true; op: "expireScans" | "forgetScans" }
+	| { ok: true; op: "scan"; updatesBase64: string[] }
+	| ({ ok: true; op: "readActivity" } & LiquidActivityPage)
+	| ({ ok: true; op: "scanAndRead" } & LiquidWalletSnapshot);
 
 export function isOffscreenScanMessage(value: unknown): value is OffscreenScanMessage {
 	return (

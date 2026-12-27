@@ -12,15 +12,17 @@ import type { Account, Preset, SentStep } from "./Preset";
 import { MORE_PRESETS, PRESETS } from "./presets";
 import { walletKeyOf } from "./walletKey";
 
+type PickStep = (
+	request: LiquidProcessConfidentialTransactionParams,
+	origin: { action: string; preset: string },
+) => void;
+
 export function PresetsCard({
 	sent,
 	onPick,
 }: {
 	sent: Record<string, SentStep[]>;
-	onPick: (
-		request: LiquidProcessConfidentialTransactionParams,
-		origin: { action: string; preset: string },
-	) => void;
+	onPick: PickStep;
 }) {
 	const { chainId, isConnected, supportedChains, switchNetwork, wallet } = useHumidContext();
 	const network = supportedChains.find((chain) => chain.caipNetworkId === chainId)?.name ?? chainId;
@@ -125,7 +127,7 @@ function PresetSteps({
 	account: Account | null;
 	preset: Preset;
 	sent: Record<string, SentStep[]>;
-	onPick: Parameters<typeof PresetsCard>[0]["onPick"];
+	onPick: PickStep;
 }) {
 	return (
 		<fieldset aria-label={preset.name} className="flex flex-col gap-2">

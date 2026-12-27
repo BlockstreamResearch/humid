@@ -32,12 +32,6 @@
 			}
 		},
 		{
-			"files": ["apps/extension/src/core/chains/liquid/adapters/lwk/sync-worker/**"],
-			"rules": {
-				"unicorn/require-post-message-target-origin": "off"
-			}
-		},
-		{
 			"files": ["e2e/**"],
 			"rules": {
 				"eslint/no-await-in-loop": "off"

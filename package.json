@@ -14,7 +14,7 @@
 		"build:wasm:lwk": "scripts/buildLwkWasm.sh",
 		"build:watch": "bun --filter=@humid/extension run build:watch",
 		"analyze": "bun --filter=@humid/extension run analyze",
-		"regtest": "bun scripts/regtest.ts",
+		"regtest": "cd regtest && ulimit -n 4096 && exec simplex regtest",
 		"web:dev": "bun --filter='./apps/web' run dev",
 		"web:build": "bun --filter='./apps/web' run build",
 		"web:preview": "bun --filter='./apps/web' run preview",

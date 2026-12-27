@@ -4,8 +4,6 @@ import { readFileSync } from "node:fs";
 import multiassetManifest from "@humid/tx-manifest/fixtures/multiasset/txmanifest.json";
 import p2pkManifest from "@humid/tx-manifest/fixtures/p2pk/txmanifest.json";
 
-import { DENY_ALL_AUTHORIZATION } from "@/core/wallet-rpc/types";
-
 import type { loadSmplxWasm } from "../../../adapters/smplx/loadSmplxWasm";
 import { smplxContractTools } from "../../../adapters/smplx/smplxContractTools";
 import type { LiquidWalletAccount } from "../../backends/LiquidWalletBackend";
@@ -262,7 +260,7 @@ function walletBackend(log: Journal, overrides: Record<string, unknown> = {}) {
 
 function context(log: Journal, overrides: Partial<LiquidProcessCtContext> = {}) {
 	return {
-		authorization: DENY_ALL_AUTHORIZATION,
+		authorization: { isGranted: () => false },
 		chain: {
 			id: "liquid:testnet",
 			settings: { backend: { url: "https://esplora.invalid" }, network: "testnet" },

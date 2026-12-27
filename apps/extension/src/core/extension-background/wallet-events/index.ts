@@ -11,7 +11,7 @@ export type WalletBroadcastEventName = Exclude<
 >;
 
 /** The origins with a live session, or null while the wallet is locked. */
-export type ReadConnectedOrigins = () => readonly string[] | null;
+type ReadConnectedOrigins = () => readonly string[] | null;
 
 export class WalletEventBroadcaster {
 	readonly #pages: PagePorts;

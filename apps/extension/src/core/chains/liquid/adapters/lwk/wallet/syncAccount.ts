@@ -14,7 +14,7 @@ import { sentTransactions } from "./sentTransactions";
 
 export async function scanAccount(account: LiquidWalletAccount): Promise<void> {
 	try {
-		const { updates } = await getSyncWorkerClient().scan({
+		const updates = await getSyncWorkerClient().scan({
 			chain: account.chain,
 			descriptor: account.descriptor,
 		});

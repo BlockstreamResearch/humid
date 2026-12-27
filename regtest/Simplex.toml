@@ -5,3 +5,4 @@ rpc_port = 18443
 esplora_port = 3000
 rpc_user = "humid"
 rpc_password = "humid"
+auto_mine = true

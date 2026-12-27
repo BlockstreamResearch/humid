@@ -18,7 +18,7 @@ function getScopedLogger(module?: string) {
 	return logger.child({ module });
 }
 
-export function getErrorMessage(error: unknown, fallback = "Unknown error") {
+function getErrorMessage(error: unknown, fallback = "Unknown error") {
 	if (error instanceof Error) {
 		return error.message || fallback;
 	}

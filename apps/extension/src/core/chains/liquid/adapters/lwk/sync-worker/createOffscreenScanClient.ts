@@ -93,7 +93,7 @@ export function createOffscreenScanClient(): SyncWorkerClient {
 		async scan(input) {
 			const { updatesBase64 } = await request({ input, op: "scan" });
 
-			return { updates: updatesBase64.map(base64ToBytes) };
+			return updatesBase64.map(base64ToBytes);
 		},
 		async scanAndRead(input) {
 			const { assets, utxos } = await request({ input, op: "scanAndRead" });

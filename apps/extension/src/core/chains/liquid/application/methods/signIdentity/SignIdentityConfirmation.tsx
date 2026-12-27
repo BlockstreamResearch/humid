@@ -1,9 +1,9 @@
 import type { ConfirmationRenderer } from "@/common/Confirmation";
 import { ConfirmationDetails, DetailsGroup } from "@/common/Confirmation/ConfirmationDetails";
 import { ConfirmationActions, ConfirmationLayout } from "@/common/Confirmation/ConfirmationLayout";
-import { FactRow, TextBlock } from "@/common/Confirmation/ConfirmationParts";
+import { FactRow } from "@/common/Confirmation/ConfirmationParts";
 
-import { Fingerprint, IdentitySection } from "../IdentityParts";
+import { HexText, IdentitySection } from "../IdentityParts";
 
 export const SIGN_IDENTITY_CONFIRMATION_KIND = "liquid.signIdentity";
 
@@ -37,16 +37,7 @@ export function SignIdentityConfirmation({
 			footer={<ConfirmationActions confirmLabel="Sign" onReject={onReject} onConfirm={onConfirm} />}
 		>
 			<IdentitySection identity={data.identity} index={data.index} />
-			<TextBlock title="Challenge" byDapp>
-				{data.text ?? (
-					<span className="flex flex-col gap-1">
-						<span className="text-muted-foreground text-xs">
-							Not readable text. The fingerprint:
-						</span>
-						<Fingerprint value={data.fingerprint} />
-					</span>
-				)}
-			</TextBlock>
+			<HexText title="Challenge" text={data.text} fingerprint={data.fingerprint} />
 			<ConfirmationDetails>
 				<DetailsGroup>
 					<FactRow label="Identity, as requested" value={data.identity} mono />
