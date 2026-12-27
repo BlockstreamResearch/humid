@@ -112,7 +112,7 @@ export const ReleasingHeldCoins: Story = {
 
 		await expect(await sheet.findByText("Signed, not sent")).toBeVisible();
 		await expect(sheet.getByText("cd".repeat(32))).toBeVisible();
-		await expect(sheet.getByText(/^Not in the asset registry/)).toBeVisible();
+		await expect(sheet.getByText(/^No verified registry entry/)).toBeVisible();
 		await userEvent.click(sheet.getByRole("button", { name: "Release" }));
 		await expect(args.activity.onRelease).toHaveBeenCalledWith(HELD);
 	},

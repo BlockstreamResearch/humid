@@ -99,13 +99,7 @@ export async function scanAndRead(input: LiquidScanInput): Promise<LiquidWalletS
 
 	const utxos = readOwnedWalletUtxos(wollet);
 	const rawPolicyAssetId = network.policyAsset().toString();
-	const assets = await buildAssetBalances(
-		lwk,
-		network,
-		wollet,
-		sumByAsset(utxos),
-		rawPolicyAssetId,
-	);
+	const assets = await buildAssetBalances(lwk, network, sumByAsset(utxos), rawPolicyAssetId);
 
 	logger.debug("[liquid-sync] scanAndRead done", {
 		assetCount: assets.length,
@@ -141,14 +135,13 @@ function parseActivityCursor(cursor: string | null): number {
 async function buildAssetBalances(
 	lwk: LwkWasmModule,
 	network: LwkNetwork,
-	wollet: LwkWollet,
 	balances: Map<string, bigint>,
 	rawPolicyAssetId: string,
 ): Promise<LiquidAssetBalance[]> {
 	const issuedRawAssetIds = [...balances.keys()].filter(
 		(rawAssetId) => rawAssetId !== rawPolicyAssetId,
 	);
-	const metadata = await resolveIssuedAssetMetadata(lwk, network, wollet, issuedRawAssetIds);
+	const metadata = await resolveIssuedAssetMetadata(lwk, network, issuedRawAssetIds);
 
 	const assets = [...balances].map(([rawAssetId, sats]) =>
 		toAssetBalance(rawAssetId, sats, rawPolicyAssetId, metadata.get(rawAssetId)),

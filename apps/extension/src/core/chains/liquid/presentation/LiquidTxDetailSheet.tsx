@@ -14,7 +14,7 @@ import { TransactionSheet } from "./TransactionSheet";
 
 const L_BTC_DECIMALS = 8;
 
-export const UNLISTED_ASSET_NOTE = "Not in the asset registry, the amount is in raw units.";
+export const UNLISTED_ASSET_NOTE = "No verified registry entry. The amount is in raw units.";
 
 export function LiquidTxDetailSheet({
 	chain,
