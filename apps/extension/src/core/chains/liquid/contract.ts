@@ -66,7 +66,11 @@ export type LiquidAccountRuntime = {
 	) => Promise<LiquidPopupTransferReview>;
 	resolveAccountIdentifier: (input: ResolveLiquidWalletAccountInput) => Promise<string>;
 	resolveScanTarget: (input: ResolveLiquidWalletAccountInput) => Promise<LiquidScanTarget>;
-	scanPortfolio: (target: LiquidScanTarget) => Promise<LiquidPortfolio>;
+	/** A forced scan skips the recent result, for a refresh asked for by hand. */
+	scanPortfolio: (
+		target: LiquidScanTarget,
+		options?: { force: boolean },
+	) => Promise<LiquidPortfolio>;
 	sendTransfer: (
 		input: ResolveLiquidWalletAccountInput,
 		transfer: LiquidPopupTransferInput,

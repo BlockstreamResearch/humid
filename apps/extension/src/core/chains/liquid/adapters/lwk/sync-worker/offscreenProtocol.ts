@@ -3,11 +3,16 @@ import type {
 	LiquidAssetBalance,
 	LiquidUtxoSnapshot,
 } from "../../../application/backends/LiquidWalletBackend";
-import type { ReadActivityInput, ScanInput } from "./SyncWorkerClient";
+import type { ExpireScansInput, ReadActivityInput, ScanInput } from "./SyncWorkerClient";
 
 export const OFFSCREEN_SCAN_TARGET = "liquid-offscreen-scan";
 
 export type OffscreenScanMessage =
+	| {
+			input: ExpireScansInput;
+			op: "expireScans";
+			target: typeof OFFSCREEN_SCAN_TARGET;
+	  }
 	| {
 			input: ScanInput;
 			op: "scan" | "scanAndRead";
@@ -33,6 +38,7 @@ export type OffscreenScanResponse =
 			ok: true;
 			op: "readActivity";
 	  }
+	| { ok: true; op: "expireScans" }
 	| { ok: true; op: "scan"; updatesBase64: string[] };
 
 export function isOffscreenScanMessage(value: unknown): value is OffscreenScanMessage {

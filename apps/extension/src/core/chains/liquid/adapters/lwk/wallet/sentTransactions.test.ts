@@ -6,6 +6,12 @@ mock.module("../loadLwkWasm", () => ({
 	}),
 }));
 
+const expired: unknown[] = [];
+
+mock.module("../sync-worker/createSyncWorkerClient", () => ({
+	getSyncWorkerClient: () => ({ expireScans: async (input: unknown) => expired.push(input) }),
+}));
+
 const { SentTransactions } = await import("./sentTransactions");
 
 const labelled: [string, unknown][] = [];
@@ -101,6 +107,15 @@ describe("a broadcast the network refuses", () => {
 });
 
 describe("a transaction the wallet sent", () => {
+	test("makes the account's next scan read the backend again", async () => {
+		const { account } = walletScanning([]);
+		const { chain: sentOn, descriptor } = account as { chain: unknown; descriptor: string };
+
+		await sentTransactions.broadcast(account, "beef");
+
+		expect(expired.at(-1)).toEqual({ chain: sentOn, descriptor });
+	});
+
 	test("counts against each later scan until a scan shows the transaction", async () => {
 		const wallet = walletScanning([]);
 

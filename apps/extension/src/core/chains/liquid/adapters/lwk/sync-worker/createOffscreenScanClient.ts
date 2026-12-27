@@ -4,7 +4,12 @@ import { base64ToBytes } from "@/helpers/base64";
 import { sleep } from "@/helpers/promise";
 
 import { OFFSCREEN_SCAN_TARGET, type OffscreenScanResponse } from "./offscreenProtocol";
-import type { ReadActivityInput, ScanInput, SyncWorkerClient } from "./SyncWorkerClient";
+import type {
+	ExpireScansInput,
+	ReadActivityInput,
+	ScanInput,
+	SyncWorkerClient,
+} from "./SyncWorkerClient";
 
 type ChromeOffscreenApi = {
 	createDocument: (parameters: {
@@ -43,6 +48,7 @@ async function ensureOffscreenDocument(offscreen: ChromeOffscreenApi): Promise<v
 }
 
 type OffscreenRequestPayload =
+	| { input: ExpireScansInput; op: "expireScans" }
 	| { input: ScanInput; op: "scan" | "scanAndRead" }
 	| { input: ReadActivityInput; op: "readActivity" };
 
@@ -72,6 +78,9 @@ async function requestScan(payload: OffscreenRequestPayload): Promise<OffscreenS
 
 export function createOffscreenScanClient(): SyncWorkerClient {
 	return {
+		async expireScans(input) {
+			await request({ input, op: "expireScans" });
+		},
 		async readActivity(input) {
 			const { items, nextCursor } = await request({ input, op: "readActivity" });
 

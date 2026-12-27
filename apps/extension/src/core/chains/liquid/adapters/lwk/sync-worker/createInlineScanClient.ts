@@ -1,4 +1,5 @@
 import {
+	expireScans,
 	readActivity as runReadActivity,
 	scanAndRead as runScanAndRead,
 	scanUpdates as runScanUpdates,
@@ -9,6 +10,9 @@ export function createInlineScanClient(): SyncWorkerClient {
 	let seq = 0;
 
 	return {
+		async expireScans(input) {
+			expireScans(input);
+		},
 		async readActivity(input) {
 			return runReadActivity({ ...input, id: (seq += 1) });
 		},

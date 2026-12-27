@@ -9,6 +9,8 @@ const FIXTURES = new URL(
 	import.meta.url,
 );
 
+const TIMING = { freshMs: 0, limitMs: 1_000, staleMs: 0, tooSlow: () => new Error("too slow") };
+
 const fixture = async (name: string) => (await readFile(new URL(name, FIXTURES), "utf8")).trim();
 
 async function fixtureWallet() {
@@ -18,8 +20,9 @@ async function fixtureWallet() {
 
 	return {
 		emptyWollet: () => new lwk.Wollet(network, descriptor),
-		log: new WalletLog((store) =>
-			new lwk.WolletBuilder(network, descriptor).withExperimentalStore(store).build(),
+		log: new WalletLog(
+			(store) => new lwk.WolletBuilder(network, descriptor).withExperimentalStore(store).build(),
+			TIMING,
 		),
 		update: () => lwk.Update.deserializeDecryptedBase64(update, descriptor),
 	};
@@ -54,7 +57,7 @@ describe("WalletLog", () => {
 		expect(scans).toBe(1);
 	});
 
-	test("a log that refuses the next update is dropped and scanned again from empty", async () => {
+	test("a log that refuses the next update is replaced by a scan from empty", async () => {
 		const { log, update } = await fixtureWallet();
 		const fromEmpty: boolean[] = [];
 		// The update is computed on an empty wallet, so the filled one refuses the second copy.
@@ -69,6 +72,24 @@ describe("WalletLog", () => {
 		await log.sync(scan);
 
 		expect(fromEmpty).toEqual([true, false, true]);
+		expect(log.updates).toHaveLength(1);
+		expect(log.wollet.status()).toBe(status);
+	});
+
+	test("a log stays when the scan that replaces it fails", async () => {
+		const { log, update } = await fixtureWallet();
+
+		await log.sync(async () => update());
+		const status = log.wollet.status();
+
+		await expect(
+			log.sync(async (wollet) => {
+				if (wollet.neverScanned()) throw new Error("rate limited");
+
+				return update();
+			}),
+		).rejects.toThrow("rate limited");
+
 		expect(log.updates).toHaveLength(1);
 		expect(log.wollet.status()).toBe(status);
 	});

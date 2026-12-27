@@ -24,6 +24,10 @@ browser.runtime.onMessage.addListener((message) => {
 			const scans = getScanClient();
 
 			switch (message.op) {
+				case "expireScans":
+					await scans.expireScans(message.input);
+
+					return { ok: true, op: "expireScans" };
 				case "readActivity":
 					return { ...(await scans.readActivity(message.input)), ok: true, op: "readActivity" };
 				case "scan": {

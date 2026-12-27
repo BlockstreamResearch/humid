@@ -5,7 +5,14 @@ import type {
 } from "../../../application/backends/LiquidWalletBackend";
 import type { LiquidChainRecord } from "../../../chains/LiquidChainRecord";
 
-export type ScanInput = { chain: LiquidChainRecord; descriptor: string };
+export type ExpireScansInput = { chain: LiquidChainRecord; descriptor: string };
+
+export type ScanInput = {
+	chain: LiquidChainRecord;
+	descriptor: string;
+	/** Scans even when the last scan is still fresh, for a refresh asked for by hand. */
+	force?: boolean;
+};
 
 /** The ordered LWK updates that build the account's wallet from empty. */
 export type ScanResult = { updates: Uint8Array[] };
@@ -28,6 +35,7 @@ export type ActivityPageResult = {
 
 /** Runs the Liquid scans, in the offscreen document where there is one. */
 export type SyncWorkerClient = {
+	expireScans: (input: ExpireScansInput) => Promise<void>;
 	readActivity: (input: ReadActivityInput) => Promise<ActivityPageResult>;
 	scan: (input: ScanInput) => Promise<ScanResult>;
 	scanAndRead: (input: ScanInput) => Promise<ScanAndReadResult>;

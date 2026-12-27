@@ -1,6 +1,7 @@
 import { logger } from "@/core/logger";
 
 import type { LwkWasmModule } from "../loadLwkWasm";
+import { FreshScan, type FreshScanTiming } from "./FreshScan";
 
 type LwkWollet = InstanceType<LwkWasmModule["Wollet"]>;
 type LwkUpdate = InstanceType<LwkWasmModule["Update"]>;
@@ -14,19 +15,21 @@ export type LwkUpdatesStore = {
 	remove: (key: string) => void;
 };
 
+type Log = { updates: Map<string, Uint8Array>; wollet: LwkWollet };
+
 /**
  * An account's wallet together with the ordered LWK updates that build it from empty.
  * LWK keeps the updates: it folds tip-only updates together and merges a long log into one update.
  */
 export class WalletLog {
 	readonly #createWollet: (store: LwkUpdatesStore) => LwkWollet;
-	readonly #updates = new Map<string, Uint8Array>();
-	#running: Promise<void> | null = null;
-	#wollet: LwkWollet;
+	readonly #fresh: FreshScan;
+	#log: Log;
 
-	constructor(createWollet: (store: LwkUpdatesStore) => LwkWollet) {
+	constructor(createWollet: (store: LwkUpdatesStore) => LwkWollet, timing: FreshScanTiming) {
 		this.#createWollet = createWollet;
-		this.#wollet = this.#build();
+		this.#fresh = new FreshScan(timing);
+		this.#log = this.#emptyLog();
 	}
 
 	/** Each update applies only to the state it was computed on, so an empty wallet takes the log in order. */
@@ -44,51 +47,55 @@ export class WalletLog {
 
 	/** LWK adds updates in index order, which the map keeps. */
 	get updates(): Uint8Array[] {
-		return [...this.#updates.values()];
+		return [...this.#log.updates.values()];
 	}
 
 	get wollet(): LwkWollet {
-		return this.#wollet;
+		return this.#log.wollet;
+	}
+
+	expire(): void {
+		this.#fresh.expire();
 	}
 
 	/** A scan requested while another runs shares that scan, since two updates computed on one state cannot both apply. */
-	sync(scan: Scan): Promise<void> {
-		this.#running ??= this.#scanOnce(scan).finally(() => {
-			this.#running = null;
-		});
-
-		return this.#running;
+	sync(scan: Scan, options?: { force?: boolean }): Promise<void> {
+		return this.#fresh.run(() => this.#extend(this.#log, scan), options);
 	}
 
-	async #scanOnce(scan: Scan): Promise<void> {
-		const update = await scan(this.#wollet);
-
-		if (!update) return;
+	async #extend(log: Log, scan: Scan): Promise<void> {
+		const update = await scan(log.wollet);
 
 		try {
-			this.#wollet.applyUpdate(update);
+			if (update) log.wollet.applyUpdate(update);
 		} catch (error) {
-			if (this.#updates.size === 0) throw error;
+			if (log.updates.size === 0) throw error;
 
 			// LWK refuses a tip below the wallet's, as after a regtest node starts over.
-			logger.warn("[liquid-sync] Dropped a wallet log that no longer follows the chain", {
+			logger.warn("[liquid-sync] Replacing a wallet log that no longer follows the chain", {
 				error: String(error),
 			});
-			this.#updates.clear();
-			this.#wollet = this.#build();
-			await this.#scanOnce(scan);
+
+			return await this.#extend(this.#emptyLog(), scan);
 		} finally {
-			update.free();
+			update?.free();
 		}
+
+		this.#log = log;
 	}
 
-	#build(): LwkWollet {
-		return this.#createWollet({
-			get: (key) => this.#updates.get(key) ?? null,
-			isPersisted: () => false,
-			// LWK passes a view into wasm memory, which a later call may overwrite.
-			put: (key, value) => this.#updates.set(key, value.slice()),
-			remove: (key) => this.#updates.delete(key),
-		});
+	#emptyLog(): Log {
+		const updates: Log["updates"] = new Map();
+
+		return {
+			updates,
+			wollet: this.#createWollet({
+				get: (key) => updates.get(key) ?? null,
+				isPersisted: () => false,
+				// LWK passes a view into wasm memory, which a later call may overwrite.
+				put: (key, value) => updates.set(key, value.slice()),
+				remove: (key) => updates.delete(key),
+			}),
+		};
 	}
 }

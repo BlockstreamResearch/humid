@@ -56,6 +56,7 @@ export class SentTransactions {
 		const txid = await send(account, hex);
 
 		this.#hold(account, hex, txid);
+		await expireScans(account);
 
 		if (note !== undefined) await this.#label(txid, note);
 
@@ -154,6 +155,16 @@ async function recordInVault(txid: string, note: TransactionNote): Promise<void>
 	const { transactionLabels } = await import("../../../application/transactionLabels");
 
 	await transactionLabels.record(txid, note);
+}
+
+async function expireScans({ chain, descriptor }: LiquidWalletAccount): Promise<void> {
+	try {
+		const { getSyncWorkerClient } = await import("../sync-worker/createSyncWorkerClient");
+
+		await getSyncWorkerClient().expireScans({ chain, descriptor });
+	} catch (error) {
+		logger.warn("[liquid] Could not expire the account's scans", { error });
+	}
 }
 
 async function send(account: LiquidWalletAccount, hex: string): Promise<string> {
