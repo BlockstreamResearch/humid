@@ -210,13 +210,16 @@ export function getUnlockedSecureVaultStorage(): SecureVaultStorage {
 
 function applyUnlockedSecureVault(record: SecureVaultMetaRecord, dataKey: CryptoKey): void {
 	unlockedMetaRecord = record;
-	unlockedStorage = createBrowserSecureVaultStorage({
+
+	const storage = createBrowserSecureVaultStorage({
 		dataKey,
 		metaRecord: record,
 		onMetaRecordChange: (nextRecord) => {
-			unlockedMetaRecord = nextRecord;
+			if (unlockedStorage === storage) unlockedMetaRecord = nextRecord;
 		},
 	});
+
+	unlockedStorage = storage;
 }
 
 async function restoreUnlockedSecureVault(): Promise<void> {

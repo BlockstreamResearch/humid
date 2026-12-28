@@ -8,10 +8,7 @@ import {
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/**
- * Reads a network a dapp asks to add. A dapp-added network shares the testnet keys, so it may only be
- * a regtest one; a mainnet one could spend real funds under any name.
- */
+/** A dapp-added network shares the testnet keys, so only a regtest one is accepted. */
 export function parseDappChainProposal(
 	params: unknown,
 	known: readonly LiquidChainRecord[],

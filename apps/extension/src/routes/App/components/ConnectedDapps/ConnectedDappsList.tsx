@@ -17,11 +17,11 @@ export function ConnectedDappsList({
 	return (
 		<ConnectedDappRows
 			{...rows}
-			row={(dapp, key) => (
+			renderRow={(dapp) => (
 				<ConnectedDappRow
-					key={key}
+					key={dapp.sessionId}
 					dapp={dapp}
-					isRevoking={revokingKey === key}
+					isRevoking={revokingKey === dapp.sessionId}
 					onRevoke={() => onRevoke(dapp)}
 				/>
 			)}

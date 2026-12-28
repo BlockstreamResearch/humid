@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Builds the lwk_wasm package into lwk/lwk_wasm/pkg, the `file:` dependency the extension
-# installs as `lwk_wasm`.
-#
-# Same command as CI (.github/actions/build-lwk-wasm): the `simplicity` feature is required,
-# because PsetBuilder, PsetInputBuilder, PsetOutputBuilder, LockTime, SecretKey, PublicKey and
-# TxOut.unblind only exist behind it. A build without it typechecks as missing properties.
+# Builds lwk_wasm with the `simplicity` feature, which the extension's PSET code needs.
 #
 # Usage: scripts/buildLwkWasm.sh [release|dev]   (default: release)
 
@@ -28,9 +23,7 @@ if [ ! -f "${CRATE_DIR}/Cargo.toml" ]; then
 	exit 1
 fi
 
-# A wasm-capable C compiler is required. Apple's system clang has no WebAssembly backend,
-# and without this the build fails inside secp256k1-sys and simplicity-sys with
-# "unable to create target", which points at the crates and misleads.
+# Apple's system clang has no WebAssembly backend.
 if [ -z "${CC_wasm32_unknown_unknown:-}" ]; then
 	for candidate in /opt/homebrew/opt/llvm/bin/clang /usr/local/opt/llvm/bin/clang /usr/bin/clang; do
 		if [ -x "${candidate}" ] && "${candidate}" -print-targets 2>/dev/null | grep -q wasm32; then

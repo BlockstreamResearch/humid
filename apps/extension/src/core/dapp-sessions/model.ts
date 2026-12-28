@@ -6,15 +6,10 @@ export const dappSessionsRpc = {
 	},
 } as const;
 
-export type ConnectedDappTransport = "injected" | "walletconnect";
-
 export type ConnectedDappView = {
-	transport: ConnectedDappTransport;
-	sessionId?: string;
-	topic?: string;
+	sessionId: string;
 	label: string;
-	url?: string;
-	iconUrl?: string;
+	url: string;
 	accountGroupIds: string[];
 	chains: string[];
 	methods: string[];
@@ -23,9 +18,7 @@ export type ConnectedDappView = {
 	connectedAt?: number;
 };
 
-export type DappSessionRevokeInput =
-	| { transport: "injected"; sessionId: string; accountGroupId: string }
-	| { transport: "walletconnect"; topic: string };
+export type DappSessionRevokeInput = { sessionId: string; accountGroupId: string };
 
 export type DappSessionSetPolicyInput = {
 	sessionId: string;

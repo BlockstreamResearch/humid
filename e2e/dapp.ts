@@ -22,11 +22,15 @@ export class Dapp {
 	}
 
 	async connect(): Promise<void> {
-		const confirmation = this.#wallet.nextConfirmation();
+		const opening = this.#wallet.nextConfirmation();
 
 		await this.page.getByRole("button", { name: "Connect wallet" }).click();
 		await this.page.getByText("Humid Extension").click();
-		await (await confirmation).approve("Connect");
-		await expect(this.page.getByRole("button", { name: "Connect wallet" })).toBeHidden();
+
+		const confirmation = await opening;
+
+		await confirmation.approve("Connect");
+		await confirmation.closed();
+		await expect(this.page.getByRole("button", { name: "Disconnect" })).toBeVisible();
 	}
 }

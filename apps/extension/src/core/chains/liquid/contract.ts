@@ -59,6 +59,7 @@ export type LiquidAccountRuntime = {
 		rawAssetId: string | null,
 		cursor: string | null,
 	) => Promise<LiquidActivityPage>;
+	forgetScans: () => Promise<void>;
 	getReceiveAddress: (input: ResolveLiquidWalletAccountInput) => Promise<LiquidReceiveAddress>;
 	inspectTransfer: (
 		input: ResolveLiquidWalletAccountInput,
@@ -66,7 +67,10 @@ export type LiquidAccountRuntime = {
 	) => Promise<LiquidPopupTransferReview>;
 	resolveAccountIdentifier: (input: ResolveLiquidWalletAccountInput) => Promise<string>;
 	resolveScanTarget: (input: ResolveLiquidWalletAccountInput) => Promise<LiquidScanTarget>;
-	scanPortfolio: (target: LiquidScanTarget) => Promise<LiquidPortfolio>;
+	scanPortfolio: (
+		target: LiquidScanTarget,
+		options?: { force: boolean },
+	) => Promise<LiquidPortfolio>;
 	sendTransfer: (
 		input: ResolveLiquidWalletAccountInput,
 		transfer: LiquidPopupTransferInput,

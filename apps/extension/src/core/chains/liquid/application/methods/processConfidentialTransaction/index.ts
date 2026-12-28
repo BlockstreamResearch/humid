@@ -156,9 +156,7 @@ export const createProcessLiquidConfidentialTransaction = (
 			const { feeSats, hex, txid } = signed;
 			const result = { feeSats: feeSats.toString(), transactionHex: hex, txid };
 			const created = {
-				...(review.createdInstance === undefined
-					? {}
-					: { deployment: review.createdInstance.fields }),
+				...(review.deployment === undefined ? {} : { deployment: review.deployment }),
 				...(review.issuances.length === 0 ? {} : { issuances: review.issuances.map(issuanceOf) }),
 			};
 
@@ -223,8 +221,8 @@ export const createProcessLiquidConfidentialTransaction = (
 						readTxOut: dependencies.readTxOut(context.chain),
 					},
 					compiler: tools.compiler,
-					estimateFee: (draft, feeRateSatsPerKvb) =>
-						tools.estimateFee(draft, feeRateSatsPerKvb, signingDerivationPathOf(context, account)),
+					estimateFee: (draft, rate) =>
+						tools.estimateFee(draft, rate, signingDerivationPathOf(context, account)),
 					wallet: {
 						address: signingAddress.explicit,
 						holdingsOf: (asset) => fundable(context, account, asset),
@@ -294,13 +292,6 @@ function parseRequest(params: unknown): ActionRequest {
 	return parsed.request;
 }
 
-/**
- * The wallet's own outputs in one asset, as the review selects from.
- *
- * `getFundingUtxos` answers about every output including the blinded ones, and carries what only
- * this wallet knows: what a blinded output unblinds to, and which key signs for that output. None of that is
- * ever answered to a dapp, which is why it does not travel on the shape `getUTXOs` returns.
- */
 function fundable(
 	context: LiquidProcessCtContext,
 	account: LiquidWalletAccount,

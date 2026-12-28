@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 
-import { SMPLX_COMPILER_VERSION } from "@humid/smplx-compiler";
 import {
 	isRefusal,
 	type ManifestReview,
@@ -24,15 +23,16 @@ import {
 	createSmplxProgramAbi,
 	createSmplxScriptHasher,
 } from "./compileProgramWithSmplx";
+import { SMPLX_COMPILER_VERSIONS } from "./compilerVersion";
 import { smplx } from "./smplxWasmForTests";
 
 const NETWORK = "liquidtestnet";
 const POLICY_ASSET = "144c654344aa716d6f3abcc1ca90e5641e4e2a7f633bc09fe3baf64585819a49";
 const MNEMONIC =
 	"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
-const SIGNER = new smplx.Signer(MNEMONIC, NETWORK);
-const KEY = SIGNER.schnorrPublicKey().slice(-64);
-const WALLET_SCRIPT = SIGNER.scriptPubKeyHex();
+const WALLET = new smplx.Wallet(MNEMONIC, NETWORK);
+const KEY = WALLET.schnorrPublicKey().slice(-64);
+const WALLET_SCRIPT = WALLET.scriptPubKeyHex();
 const DESCRIPTOR = new lwk.Signer(new lwk.Mnemonic(MNEMONIC), lwk.Network.testnet())
 	.wpkhSlip77Descriptor()
 	.toString();
@@ -157,11 +157,11 @@ class ReferenceExample {
 						return compiled;
 					},
 					scriptHashOf: createSmplxScriptHasher(smplx, NETWORK),
-					version: SMPLX_COMPILER_VERSION,
+					versions: SMPLX_COMPILER_VERSIONS,
 				},
 				estimateFee: simplexFee,
 				wallet: {
-					address: SIGNER.address(),
+					address: WALLET.address(),
 					holdingsOf: (asset) =>
 						request.owned?.[asset] ?? [
 							wallet(
@@ -202,7 +202,6 @@ function wallet(asset: string, amount: string, txid = asset) {
 	return {
 		amount,
 		scriptPubKeyHex: WALLET_SCRIPT,
-		spendable: true,
 		txOut: explicitTxOut(WALLET_SCRIPT, asset, amount),
 		txid,
 		vout: 1,
@@ -245,26 +244,22 @@ function heldAt(
 }
 
 function simplexFee(draft: TransactionDraft, feeRateSatsPerKvb: number): bigint {
-	return built(draft, (builder) =>
-		smplx.Signer.estimateStrictFee(builder, NETWORK, feeRateSatsPerKvb),
-	);
+	return built(draft, (dt) => smplx.Wallet.estimateStrictFee(dt, NETWORK, feeRateSatsPerKvb));
 }
 
 function built<Finished>(
 	draft: TransactionDraft,
-	finish: (builder: InstanceType<typeof smplx.TransactionBuilder>) => Finished,
+	finish: (dt: InstanceType<typeof smplx.DraftTransaction>) => Finished,
 ): Finished {
 	return assembleReviewedTransaction(
 		draft,
-		{ blindingPublicKeyHex: SIGNER.blindingPublicKey(), signingDerivationPath: "0/0", smplx },
+		{ blindingPublicKeyHex: WALLET.blindingPublicKey(), signingDerivationPath: "0/0", smplx },
 		finish,
 	);
 }
 
 function signed(review: ManifestReview): { feeSats: bigint; hex: string; txid: string } {
-	const transaction = built(review, (builder) =>
-		SIGNER.finalizeStrictFee(builder, review.feeRateSatsPerKvb),
-	);
+	const transaction = built(review, (dt) => WALLET.finalizeStrictFee(dt, review.feeRateSatsPerKvb));
 
 	try {
 		const txid = lwk.Transaction.fromString(transaction.hex).txid().toString();
@@ -301,7 +296,6 @@ function coinsOf(hex: string, asset: string): SelectableUtxo[] {
 
 		const coin = {
 			scriptPubKeyHex: WALLET_SCRIPT,
-			spendable: true,
 			txOut: chainTxOut(hex, vout).txOutHex,
 			txid,
 			vout,
@@ -467,7 +461,7 @@ describe("p2pk", () => {
 	});
 
 	test("Pay also pays another wallet's confidential address, blinded to that wallet, at the fee shown", async () => {
-		const theirs = new smplx.Signer(
+		const theirs = new smplx.Wallet(
 			"legal winner thank year wave sausage worth useful legal winner thank yellow",
 			NETWORK,
 		);
@@ -577,12 +571,17 @@ describe("dex", () => {
 	});
 });
 
+function hashOf(script: string): string {
+	return bytesToHex(sha256(hexToBytes(script)));
+}
+
+function committedBy(review: ManifestReview): string {
+	return review.programs.find(({ utxoType }) => utxoType === "relay")?.argumentsJson ?? "";
+}
+
 describe("relay", () => {
 	const relay = new ReferenceExample("relay");
-	const payee = { payee: SIGNER.address() };
-	const hashOf = (script: string) => bytesToHex(sha256(hexToBytes(script)));
-	const committedBy = (review: ManifestReview) =>
-		review.programs.find(({ utxoType }) => utxoType === "relay")?.argumentsJson ?? "";
+	const payee = { payee: WALLET.address() };
 
 	test("commits to the payee address's script hash and releases to that address, each at exactly the fee shown", async () => {
 		const funded = await relay.reviewed("RelayToAddress", {
@@ -712,7 +711,7 @@ describe("lending_v2", () => {
 		const [collateral = "", firstParams = "", secondParams = "", borrowerNft = "", lenderNft = ""] =
 			assets;
 
-		expect(instance).toMatchObject({ BORROWER_ADDRESS: SIGNER.address(), BORROWER_PUB_KEY: KEY });
+		expect(instance).toMatchObject({ BORROWER_ADDRESS: WALLET.address(), BORROWER_PUB_KEY: KEY });
 
 		const locked = settled(
 			await loan.reviewed("LockCollateral", { instance, owned: received(issued.hex, ...assets) }),

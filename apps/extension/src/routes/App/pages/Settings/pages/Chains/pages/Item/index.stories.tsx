@@ -76,7 +76,6 @@ export const Waterfalls: Story = {
 				backend: {
 					url: "https://waterfalls.liquidwebwallet.org/liquidtestnet/api",
 					waterfalls: true,
-					utxoOnly: true,
 					timeout: 30,
 					concurrency: 4,
 				},

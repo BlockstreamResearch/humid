@@ -47,6 +47,20 @@ const param = z.object({
 
 const hook = z.object({ set: z.record(z.string(), z.string()) });
 
+const LABEL_LENGTH = 64;
+
+const label = z.string().max(LABEL_LENGTH, { error: `is longer than ${LABEL_LENGTH} characters` });
+
+const ui = z.union([
+	label,
+	z.object({
+		group: z.string().optional(),
+		hide: z.boolean().optional(),
+		label: label.optional(),
+		role: z.string().optional(),
+	}),
+]);
+
 const blinding = z.object({ asset_bf: written.optional(), value_bf: written.optional() });
 
 const witness = z.union([
@@ -82,6 +96,7 @@ const input = z.object({
 			z.object({ relative_blocks: written.optional(), relative_seconds: written.optional() }),
 		])
 		.optional(),
+	ui: ui.optional(),
 	utxo_source: z.union([z.literal("wallet"), programReference]),
 	witnesses: z.record(z.string(), witness).default({}),
 });
@@ -121,6 +136,7 @@ const output = z.object({
 	destination,
 	id: z.string().optional(),
 	required_index: position.optional(),
+	ui: ui.optional(),
 });
 
 const action = z.object({
@@ -130,6 +146,7 @@ const action = z.object({
 		.optional(),
 	inputs: z.array(input).default([]),
 	intent: z.string().optional(),
+	on_post_broadcast: hook.optional(),
 	on_pre_broadcast: hook.optional(),
 	outputs: z.array(output).default([]),
 	params: z.record(z.string(), param).default({}),
@@ -180,6 +197,7 @@ export type ProgramReference = z.infer<typeof programReference>;
 export type Destination = z.infer<typeof destination>;
 export type Witness = z.infer<typeof witness>;
 export type Hook = z.infer<typeof hook>;
+export type Ui = z.infer<typeof ui>;
 export type Compute = z.infer<typeof compute>;
 export type Param = z.infer<typeof param>;
 export type Blinding = z.infer<typeof blinding>;

@@ -2,15 +2,16 @@ import type { AccountGroupRecord } from "@/core/accounts/application/account-reg
 import type { AccountModelState } from "@/core/accounts/application/account-registry/model/account-model";
 import type {
 	AccountGroupId,
-	AccountIdentifier,
 	ChainId,
 	KeySourceId,
 } from "@/core/accounts/application/account-registry/model/identifiers";
+import { listAuthorizedAccountGroups } from "@/core/accounts/application/account-registry/operations/listAuthorizedAccountGroups";
 import { resolveChainAccount } from "@/core/accounts/application/account-registry/operations/resolveChainAccount";
 import type { KeyManagerState, UpdateKeyManagerState } from "@/core/key-manager/types";
 import { WalletRpcUnauthorizedError } from "@/core/wallet-rpc/errors";
 
 import type { LiquidChainRecord } from "../chains/LiquidChainRecord";
+import { scopedAccountIdentifier } from "../domain/scopedAccountIdentifier";
 import type { LiquidWalletAccount, LiquidWalletBackend } from "./backends/LiquidWalletBackend";
 
 export type LiquidDappAccountTarget = {
@@ -21,6 +22,7 @@ export type LiquidDappAccountTarget = {
 
 export type LiquidDappAccountScope = {
 	default: LiquidDappAccountTarget | null;
+	origin: string;
 	resolve: (accountIdentifier: string) => LiquidDappAccountTarget | null;
 };
 
@@ -55,7 +57,7 @@ export async function resolveDappAccount(
 		);
 	}
 
-	return walletBackend.resolveAccount({
+	const account = await walletBackend.resolveAccount({
 		accountGroupId: target.accountGroupId,
 		accountGroupIndex: target.accountGroupIndex,
 		chain,
@@ -63,37 +65,23 @@ export async function resolveDappAccount(
 		keyManagerState,
 		updateKeyManagerState,
 	});
-}
 
-export function resolveAccountGroupIdsForIdentifiers(
-	accountModel: AccountModelState,
-	chainId: ChainId,
-	accountIdentifiers: readonly string[],
-): AccountGroupId[] {
-	const wanted = new Set(accountIdentifiers);
-	const groupIds = new Set<AccountGroupId>();
-
-	for (const chainAccount of Object.values(accountModel.chainAccounts)) {
-		if (chainAccount.chainId !== chainId) continue;
-		if (!wanted.has(chainAccount.accountIdentifier)) continue;
-
-		groupIds.add(chainAccount.accountGroupId);
-	}
-
-	return [...groupIds];
+	return {
+		...account,
+		accountIdentifier: scopedAccountIdentifier(account.accountIdentifier, accountScope.origin),
+	};
 }
 
 export function buildLiquidDappAccountScope(input: {
 	accountGroupIds: readonly string[];
 	accountModel: AccountModelState;
 	chainId: ChainId;
+	origin: string;
 }): LiquidDappAccountScope {
-	const { accountGroupIds, accountModel, chainId } = input;
+	const { accountGroupIds, accountModel, chainId, origin } = input;
 
-	const authorizedGroups = accountGroupIds
-		.map((id) => accountModel.accountGroups[id as AccountGroupId])
-		.filter((group): group is AccountGroupRecord => Boolean(group))
-		.toSorted((left, right) => (left.groupIndex ?? 0) - (right.groupIndex ?? 0));
+	const authorizedGroups = listAuthorizedAccountGroups(accountModel, accountGroupIds);
+	const [defaultGroup] = authorizedGroups;
 
 	const toTarget = (group: AccountGroupRecord): LiquidDappAccountTarget => ({
 		accountGroupId: group.id,
@@ -101,25 +89,24 @@ export function buildLiquidDappAccountScope(input: {
 		keySourceId: accountModel.wallets[group.walletId]?.keySourceId,
 	});
 
-	const defaultGroup =
-		authorizedGroups.find((group) => group.id === accountModel.selectedAccountGroupId) ??
-		authorizedGroups[0];
-
 	return {
 		default: defaultGroup ? toTarget(defaultGroup) : null,
+		origin,
 		resolve: (accountIdentifier) => {
-			for (const group of authorizedGroups) {
+			const group = authorizedGroups.find((candidate) => {
 				const chainAccount = resolveChainAccount({
-					accountGroupId: group.id,
-					accountIdentifier: accountIdentifier as AccountIdentifier,
+					accountGroupId: candidate.id,
 					accountModel,
 					chainId,
 				});
 
-				if (chainAccount) return toTarget(group);
-			}
+				return (
+					chainAccount !== null &&
+					scopedAccountIdentifier(chainAccount.accountIdentifier, origin) === accountIdentifier
+				);
+			});
 
-			return null;
+			return group ? toTarget(group) : null;
 		},
 	};
 }

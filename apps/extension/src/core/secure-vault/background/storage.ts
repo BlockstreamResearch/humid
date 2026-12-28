@@ -29,6 +29,8 @@ type StorageAreaWithAccessLevel = typeof browser.storage.local & {
 	}) => Promise<void>;
 };
 
+let runningWrites: Promise<unknown> = Promise.resolve();
+
 export async function restrictSecureVaultStorageAccess(): Promise<void> {
 	const storageArea = browser.storage.local as StorageAreaWithAccessLevel;
 
@@ -53,6 +55,9 @@ export async function writeSecureVaultMetaRecord(record: SecureVaultMetaRecord):
 }
 
 export async function removeSecureVaultRecords(): Promise<void> {
+	// A write that ends after the removal would put the records back.
+	await runningWrites;
+
 	const allStorage = await browser.storage.local.get(null);
 	const keysToRemove = Object.keys(allStorage).filter(
 		(key) =>
@@ -84,18 +89,20 @@ export function createBrowserSecureVaultStorage(input: {
 	};
 
 	return {
-		deleteItem: async (key) => {
-			await browser.storage.local.remove(toItemStorageKey(key));
-			await updateMetaRecord(Date.now());
-		},
+		deleteItem: (key) =>
+			trackWrite(async () => {
+				await browser.storage.local.remove(toItemStorageKey(key));
+				await updateMetaRecord(Date.now());
+			}),
 		getItem: (key) => inputStorageGetItem(key),
-		setItem: (key, value) => inputStorageSetItem(key, value),
-		updateItem: async (key, update) => {
-			const nextValue = update(await inputStorageGetItem(key));
-			await inputStorageSetItem(key, nextValue);
+		setItem: (key, value) => trackWrite(() => inputStorageSetItem(key, value)),
+		updateItem: (key, update) =>
+			trackWrite(async () => {
+				const nextValue = update(await inputStorageGetItem(key));
+				await inputStorageSetItem(key, nextValue);
 
-			return nextValue;
-		},
+				return nextValue;
+			}),
 	};
 
 	async function inputStorageGetItem(key: string): Promise<string | null> {
@@ -137,6 +144,14 @@ export function createBrowserSecureVaultStorage(input: {
 		});
 		await updateMetaRecord(now);
 	}
+}
+
+function trackWrite<TValue>(run: () => Promise<TValue>): Promise<TValue> {
+	const write = run();
+
+	runningWrites = Promise.allSettled([runningWrites, write]);
+
+	return write;
 }
 
 async function readSecureVaultItemRecord(key: string): Promise<SecureVaultItemRecord | null> {

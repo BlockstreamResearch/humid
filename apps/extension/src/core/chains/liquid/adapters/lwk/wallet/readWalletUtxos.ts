@@ -27,7 +27,6 @@ export function readWalletUtxos(wollet: LwkWollet): LiquidUtxoSnapshot[] {
 		const txid = outpoint.txid().toString();
 		const vout = outpoint.vout();
 		const txOut = walletTxOut(transactionHexes.get(txid) ?? "", txid, vout);
-		const spendable = utxo.height() !== undefined;
 		const confidential = txOut.confidential;
 
 		const snapshot: LiquidUtxoSnapshot = {
@@ -37,7 +36,6 @@ export function readWalletUtxos(wollet: LwkWollet): LiquidUtxoSnapshot[] {
 			derivationPath: `${utxo.extInt()}/${utxo.wildcardIndex()}`,
 			rawAssetId: unblinded.asset().toString(),
 			scriptPubKey: utxo.scriptPubkey().toString(),
-			spendable,
 			txid,
 			txOut: txOut.hex,
 			vout,

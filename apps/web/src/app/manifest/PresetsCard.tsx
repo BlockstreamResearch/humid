@@ -8,19 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useHumidContext } from "@/contexts/Web3Provider/HumidProvider";
 
-import type { Account, SentStep } from "./Preset";
-import { PRESETS } from "./presets";
+import type { Account, Preset, SentStep } from "./Preset";
+import { MORE_PRESETS, PRESETS } from "./presets";
 import { walletKeyOf } from "./walletKey";
+
+type PickStep = (
+	request: LiquidProcessConfidentialTransactionParams,
+	origin: { action: string; preset: string },
+) => void;
 
 export function PresetsCard({
 	sent,
 	onPick,
 }: {
 	sent: Record<string, SentStep[]>;
-	onPick: (
-		request: LiquidProcessConfidentialTransactionParams,
-		origin: { action: string; preset: string },
-	) => void;
+	onPick: PickStep;
 }) {
 	const { chainId, isConnected, supportedChains, switchNetwork, wallet } = useHumidContext();
 	const network = supportedChains.find((chain) => chain.caipNetworkId === chainId)?.name ?? chainId;
@@ -89,33 +91,69 @@ export function PresetsCard({
 				{problem !== null && <p className="text-destructive text-sm">{problem}</p>}
 
 				{PRESETS.map((preset) => (
-					<fieldset key={preset.name} aria-label={preset.name} className="flex flex-col gap-2">
-						<div>
-							<p className="font-mono text-sm font-semibold">{preset.name}</p>
-							<p className="text-muted-foreground text-xs">{preset.description}</p>
-						</div>
-						<div className="flex flex-wrap gap-2">
-							{preset.steps.map((step) => {
-								const request = account === null ? undefined : preset.request(step, account, sent);
-
-								return (
-									<Button
-										key={step.action}
-										variant="secondary"
-										size="sm"
-										disabled={request === undefined}
-										onClick={() =>
-											request && onPick(request, { action: step.action, preset: preset.name })
-										}
-									>
-										{step.action}
-									</Button>
-								);
-							})}
-						</div>
-					</fieldset>
+					<PresetSteps
+						key={preset.name}
+						account={account}
+						preset={preset}
+						sent={sent}
+						onPick={onPick}
+					/>
 				))}
+				<details className="flex flex-col gap-4">
+					<summary className="cursor-pointer text-sm font-semibold">More</summary>
+					<div className="mt-4 flex flex-col gap-4">
+						{MORE_PRESETS.map((preset) => (
+							<PresetSteps
+								key={preset.name}
+								account={account}
+								preset={preset}
+								sent={sent}
+								onPick={onPick}
+							/>
+						))}
+					</div>
+				</details>
 			</CardContent>
 		</Card>
+	);
+}
+
+function PresetSteps({
+	account,
+	preset,
+	sent,
+	onPick,
+}: {
+	account: Account | null;
+	preset: Preset;
+	sent: Record<string, SentStep[]>;
+	onPick: PickStep;
+}) {
+	return (
+		<fieldset aria-label={preset.name} className="flex flex-col gap-2">
+			<div>
+				<p className="font-mono text-sm font-semibold">{preset.name}</p>
+				<p className="text-muted-foreground text-xs">{preset.description}</p>
+			</div>
+			<div className="flex flex-wrap gap-2">
+				{preset.steps.map((step) => {
+					const request = account === null ? undefined : preset.request(step, account, sent);
+
+					return (
+						<Button
+							key={step.action}
+							variant="secondary"
+							size="sm"
+							disabled={request === undefined}
+							onClick={() =>
+								request && onPick(request, { action: step.action, preset: preset.name })
+							}
+						>
+							{step.action}
+						</Button>
+					);
+				})}
+			</div>
+		</fieldset>
 	);
 }

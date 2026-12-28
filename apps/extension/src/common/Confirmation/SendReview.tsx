@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { TransferQuote } from "@/core/accounts/application/accounts-rpc/model/types";
 
+import { AssetsGroup, ConfirmationDetails } from "./ConfirmationDetails";
 import { ConfirmationActions, ConfirmationLayout } from "./ConfirmationLayout";
 import { AmountRow, ConfirmationNote, ConfirmationSection, TextBlock } from "./ConfirmationParts";
 import { DEFAULT_TARGET_BLOCKS, FeeSpeedPicker } from "./FeeSpeedPicker";
@@ -95,6 +96,9 @@ export function SendReview({
 				</ConfirmationNote>
 			)}
 			<FeeSpeedPicker value={targetBlocks} fees={review.quotes} onChange={setTargetBlocks} />
+			<ConfirmationDetails>
+				<AssetsGroup assets={[asset, feeAsset]} />
+			</ConfirmationDetails>
 			{error !== null && <p className="text-destructive text-sm break-words">{error}</p>}
 		</ConfirmationLayout>
 	);

@@ -3,7 +3,6 @@ import { CoinsIcon, Loader2Icon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -69,9 +68,7 @@ export function ViewCoinsSheet({ open, onOpenChange }: OverlayProps) {
 			<SheetContent className="gap-0">
 				<SheetHeader>
 					<SheetTitle>Coins</SheetTitle>
-					<SheetDescription>
-						The wallet&apos;s spendable and pending UTXOs for the selected asset.
-					</SheetDescription>
+					<SheetDescription>The wallet&apos;s UTXOs for the selected asset.</SheetDescription>
 				</SheetHeader>
 
 				<div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-6">
@@ -102,12 +99,7 @@ export function ViewCoinsSheet({ open, onOpenChange }: OverlayProps) {
 						<div className="divide-border border-border divide-y rounded-lg border">
 							{utxos.map((utxo) => (
 								<div key={`${utxo.txid}:${utxo.vout}`} className="flex flex-col gap-2 px-4 py-3">
-									<div className="flex items-center justify-between gap-3">
-										<span className="text-sm font-medium">{renderAmount(utxo)}</span>
-										<Badge variant={utxo.spendable ? "secondary" : "outline"}>
-											{utxo.spendable ? "Spendable" : "Pending"}
-										</Badge>
-									</div>
+									<span className="text-sm font-medium">{renderAmount(utxo)}</span>
 									<div className="text-muted-foreground flex flex-col gap-0.5 font-mono text-xs break-all">
 										<span>Asset {truncateMiddle(utxo.assetId, 10, 8)}</span>
 										<span>

@@ -24,7 +24,6 @@ export function createLwkBlockchainClient(
 ): LwkBlockchainClient {
 	const backend = chain.settings.backend;
 	const waterfalls = backend.waterfalls === true;
-	const utxoOnly = backend.utxoOnly === true;
 	const concurrency = backend.concurrency ?? DEFAULT_ESPLORA_CONCURRENCY;
 
 	logger.debug("[liquid-sync] esplora backend", {
@@ -33,12 +32,11 @@ export function createLwkBlockchainClient(
 		headers: (backend.headers ?? []).length,
 		timeout: backend.timeout ?? null,
 		url: backend.url,
-		utxoOnly,
 		waterfalls,
 	});
 
 	return waterfalls
-		? configure(new lwk.WaterfallsClientBuilder(network, backend.url).utxoOnly(utxoOnly))
+		? configure(new lwk.WaterfallsClientBuilder(network, backend.url))
 		: configure(new lwk.EsploraClientBuilder(network, backend.url));
 
 	function configure<Builder extends ClientBuilder<Builder, Client>, Client>(

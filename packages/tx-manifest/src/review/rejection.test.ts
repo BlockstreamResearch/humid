@@ -40,11 +40,11 @@ describe("what the document alone is refused for", () => {
 
 	test("a construct the format defines and this wallet does not implement", async () => {
 		const refusal = await payRefusal((action) => {
-			action.on_post_broadcast = { set: {} };
+			((action.outputs as Document[])[0] ?? {}).condition = "true";
 		});
 
 		expect(refusal.reject).toBe("unimplemented-construct");
-		expect(refusal.reason).toContain("on_post_broadcast");
+		expect(refusal.reason).toContain("condition");
 	});
 
 	test("a key the format does not define", async () => {
@@ -73,7 +73,7 @@ describe("what the document alone is refused for", () => {
 	});
 
 	test("a compiler other than the one this wallet ships", async () => {
-		const refusal = await refused(pay(), { compilerVersion: "0.7.1" });
+		const refusal = await refused(pay(), { compilerVersions: ["0.7.1"] });
 
 		expect(refusal.reject).toBe("foreign-compiler");
 	});
@@ -89,13 +89,22 @@ describe("what the document alone is refused for", () => {
 		expect((await refused(receive({ manifest }))).reject).toBe("unproducible-witness");
 	});
 
-	test("an input whose id is a namespace a reference reads", async () => {
+	test("a leg label too long for one row", async () => {
 		const refusal = await payRefusal((action) => {
-			((action.inputs as Document[])[0] ?? {}).id = "params";
+			((action.outputs as Document[])[0] ?? {}).ui = { label: "x".repeat(65) };
 		});
 
 		expect(refusal.reject).toBe("document-fault");
-		expect(refusal.reason).toContain('"params"');
+		expect(refusal.reason).toContain("longer than 64 characters");
+	});
+
+	test.each(["params", "inputs"])("an input whose id is the namespace %s", async (id) => {
+		const refusal = await payRefusal((action) => {
+			((action.inputs as Document[])[0] ?? {}).id = id;
+		});
+
+		expect(refusal.reject).toBe("document-fault");
+		expect(refusal.reason).toContain(`"${id}"`);
 	});
 
 	test("a parameter computed in a way this wallet does not implement, rather than left at its default", async () => {

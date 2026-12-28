@@ -34,8 +34,8 @@ export function AutoLoadCard() {
 						ok: false,
 						outcome:
 							state === "needs-approval"
-								? "skipped — would prompt; use its Call button"
-								: "skipped — not in this session's surface",
+								? "skipped - would prompt; use its Call button"
+								: "skipped - not in this session's surface",
 						state,
 					};
 				}

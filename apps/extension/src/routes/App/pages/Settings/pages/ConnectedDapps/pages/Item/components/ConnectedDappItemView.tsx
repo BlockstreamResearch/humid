@@ -61,11 +61,7 @@ export function ConnectedDappItemView({
 					</UiButton>
 				</div>
 
-				{dapp.transport === "walletconnect" ? (
-					<WalletConnectPolicyNote />
-				) : (
-					<MethodPolicy dapp={dapp} onToggleMethod={onToggleMethod} settingMethod={settingMethod} />
-				)}
+				<MethodPolicy dapp={dapp} onToggleMethod={onToggleMethod} settingMethod={settingMethod} />
 			</div>
 		</Page>
 	);
@@ -153,15 +149,5 @@ function MethodPolicy({
 				</section>
 			) : null}
 		</>
-	);
-}
-
-function WalletConnectPolicyNote() {
-	return (
-		<div className="border-border/60 bg-muted/30 rounded-lg border p-3">
-			<p className="text-muted-foreground text-xs">
-				WalletConnect confirms every call; per-method permissions aren’t configurable here.
-			</p>
-		</div>
 	);
 }

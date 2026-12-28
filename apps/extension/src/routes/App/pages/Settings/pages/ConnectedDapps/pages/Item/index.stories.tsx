@@ -72,25 +72,7 @@ export const Injected: Story = {
 				"processConfidentialTransaction",
 			],
 			sessionId: "dapp-session:1",
-			transport: "injected",
 			url: "https://app.example.org",
-		},
-	},
-};
-
-export const WalletConnect: Story = {
-	args: {
-		initial: {
-			accountGroupIds: ["account-group:1"],
-			chains: [LIQUID_MAINNET],
-			events: ["accountsChanged", "chainChanged"],
-			iconUrl: undefined,
-			label: "WalletConnect Demo",
-			methodPolicy: {},
-			methods: ["getBalance", "signMessage"],
-			topic: "0xtopic",
-			transport: "walletconnect",
-			url: "https://demo.walletconnect.example",
 		},
 	},
 };

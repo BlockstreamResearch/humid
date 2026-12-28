@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.0.0]
+
+### Breaking
+
+- WalletConnect is removed. Dapps connect through the extension only.
+- Each dapp sees its own account ids, so two dapps cannot match the same account.
+- Identity methods serve only identities on the requesting dapp's own origin. SSH identities are no longer supported, and `signIdentity` signs only a 32-byte digest.
+- Wallet events reach connected dapps only.
+
+### Added
+
+- Tx Manifest `ui` labels, `on_post_broadcast` hooks, `inputs.<id>.<field>` references and full 32-byte blinding factors.
+- Approval screens for sharing an identity public key and deriving a shared key.
+- A Lending v3 preset in the web app.
+
+### Changed
+
+- Moved to Simplex 0.4.1 and LWK 0.21.0. Contracts compile with SimplicityHL 0.10.0, and manifests written for 0.9.0 are still accepted.
+- Each account keeps one encrypted wallet log that survives restarts, so syncing fetches only what is new and makes far fewer backend requests.
+- Unconfirmed coins are spendable.
+- Sends also use explicit coins: when confidential ones fall short, and always when sending the maximum.
+- Asset names from the registry show only after they are verified against the asset's contract.
+- The wallet follows the system theme. The Theme page and the "UTXO only" backend setting are removed.
+- The extension no longer asks for the tabs and clipboard permissions.
+- The local regtest mines with Simplex's own auto-mining and needs Simplex CLI 0.3.1 or newer.
+
+### Fixed
+
+- Locking or resetting the wallet during a write no longer unlocks the wallet again or brings removed data back.
+
 ## [2.0.0]
 
 ### Breaking

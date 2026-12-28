@@ -5,7 +5,7 @@ import {
 	createSmplxProgramCompiler,
 	createSmplxScriptHasher,
 } from "./compileProgramWithSmplx";
-import type { SmplxWasmModule } from "./loadSmplxWasm";
+import type { SmplxElements } from "./loadSmplxWasm";
 import { smplx } from "./smplxWasmForTests";
 
 const PROBE_SOURCE = "fn main() { assert!(jet::eq_32(witness::A, witness::B)); }";
@@ -59,7 +59,7 @@ function recording(
 					return answers.scriptHash?.() ?? SCRIPT_HASH;
 				}
 			},
-		} as unknown as Pick<SmplxWasmModule, "Program">,
+		} as unknown as Pick<SmplxElements, "Program">,
 		released: () => freed,
 	};
 }

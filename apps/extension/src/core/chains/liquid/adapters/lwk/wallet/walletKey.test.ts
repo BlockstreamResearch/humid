@@ -8,13 +8,13 @@ const MNEMONIC =
 	"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
 describe("the wallet's own key", () => {
-	test("is the key the signer signs program inputs with, read from the descriptor alone", () => {
+	test("is the key the wallet signs program inputs with, read from the descriptor alone", () => {
 		const descriptor = new lwk.Signer(new lwk.Mnemonic(MNEMONIC), lwk.Network.testnet())
 			.wpkhSlip77Descriptor()
 			.toString();
-		const signer = new smplx.Signer(MNEMONIC, "liquidtestnet");
+		const wallet = new smplx.Wallet(MNEMONIC, "liquidtestnet");
 
-		expect(walletKeyOf(descriptor, 0)).toBe(signer.schnorrPublicKey().slice(-64));
+		expect(walletKeyOf(descriptor, 0)).toBe(wallet.schnorrPublicKey().slice(-64));
 	});
 
 	test("is refused from a descriptor that names no extended key", () => {

@@ -29,13 +29,11 @@ export type {
 	LiquidWalletDescriptorEntry,
 } from "@humid/wallet-rpc";
 
-export const LIQUID_WALLETCONNECT_EVENTS = [
+export const LIQUID_WALLET_EVENTS = [
 	"accountsChanged",
 	"chainChanged",
 	LIQUID_WALLET_DESCRIPTOR_CHANGED_EVENT,
 ] as const;
-
-export type LiquidWalletConnectEvent = (typeof LIQUID_WALLETCONNECT_EVENTS)[number];
 
 export type ParsedLiquidGetAddressParams = {
 	confidential: boolean;

@@ -11,7 +11,6 @@ import {
 	type DappSessionRevokeInput,
 	type DappSessionSetPolicyInput,
 } from "@/core/dapp-sessions/model";
-import type { WalletConnectSessionSummary } from "@/core/walletconnect/types";
 
 import type { RequestHandlerMap } from "../transport";
 import { emitWalletEvent } from "../wallet-events";
@@ -24,9 +23,6 @@ export type DappSessionsHandlersDependencies = {
 	updateAccountModel: (
 		update: (accountModel: AccountModelState) => AccountModelState,
 	) => Promise<AccountModelState>;
-	listWalletConnectSessions: () => WalletConnectSessionSummary[];
-	resolveWalletConnectAccountGroupIds: (session: WalletConnectSessionSummary) => string[];
-	disconnectWalletConnect: (topic: string) => Promise<void>;
 };
 
 export function createDappSessionsInternalHandlers(
@@ -54,29 +50,13 @@ function buildConnectedDappViews(deps: DappSessionsHandlersDependencies): Connec
 		throw dappAuthorizationErrors.walletLocked("Unlock the wallet to view connected dapps.");
 	}
 
-	const injected = Object.values(accountModel.dappSessions)
-		.filter((session) => session.transport === "injected")
-		.map(toInjectedView);
-
-	const walletConnect = deps
-		.listWalletConnectSessions()
-		.map((session) =>
-			toWalletConnectView(session, deps.resolveWalletConnectAccountGroupIds(session)),
-		);
-
-	return [...injected, ...walletConnect];
+	return Object.values(accountModel.dappSessions).map(toView);
 }
 
 async function applyRevoke(
 	deps: DappSessionsHandlersDependencies,
 	input: DappSessionRevokeInput,
 ): Promise<void> {
-	if (input.transport === "walletconnect") {
-		await deps.disconnectWalletConnect(input.topic);
-
-		return;
-	}
-
 	let outcome = { revoked: false, sessionRemoved: false };
 
 	await deps.updateAccountModel((model) => {
@@ -93,9 +73,8 @@ async function applyRevoke(
 
 	if (!outcome.revoked) return;
 
-	// are global injected broadcasts — each dapp re-queries its own origin-scoped session to derive its
-	emitWalletEvent("accountsChanged");
 	if (outcome.sessionRemoved) emitWalletEvent("wallet_sessionChanged");
+	emitWalletEvent("accountsChanged");
 }
 
 async function applySetPolicy(
@@ -116,15 +95,13 @@ async function applySetPolicy(
 		return result.accountModel;
 	});
 
-	// session (wallet_getSession) and picks up the new silent-vs-prompt set. Injected global broadcast.
 	if (updated) emitWalletEvent("wallet_sessionChanged");
 }
 
-function toInjectedView(session: DappSessionRecord): ConnectedDappView {
+function toView(session: DappSessionRecord): ConnectedDappView {
 	return {
-		transport: "injected",
 		sessionId: session.id,
-		label: hostOf(session.origin) ?? session.origin ?? "Unknown dapp",
+		label: hostOf(session.origin) ?? session.origin,
 		url: session.origin,
 		accountGroupIds: [...session.scope.accountGroupIds],
 		chains: [...session.scope.chains],
@@ -135,63 +112,18 @@ function toInjectedView(session: DappSessionRecord): ConnectedDappView {
 	};
 }
 
-function toWalletConnectView(
-	session: WalletConnectSessionSummary,
-	accountGroupIds: string[],
-): ConnectedDappView {
-	const chains = new Set<string>();
-	const methods = new Set<string>();
-	const events = new Set<string>();
-
-	for (const scope of Object.values(session.namespaces)) {
-		for (const account of scope.accounts) chains.add(account.split(":").slice(0, 2).join(":"));
-		for (const chain of scope.chains ?? []) chains.add(chain);
-		for (const method of scope.methods) methods.add(method);
-		for (const event of scope.events) events.add(event);
-	}
-
-	return {
-		transport: "walletconnect",
-		topic: session.topic,
-		label: session.peer.name || hostOf(session.peer.url) || "WalletConnect dapp",
-		url: session.peer.url,
-		iconUrl: session.peer.icons?.[0],
-		accountGroupIds,
-		chains: [...chains],
-		methods: [...methods],
-		methodPolicy: {},
-		events: [...events],
-	};
-}
-
 function parseRevokeInput(data: unknown): DappSessionRevokeInput {
 	if (!isRecord(data)) {
 		throw dappAuthorizationErrors.invalidParams("dappSessions.revoke params must be an object.");
 	}
 
-	if (data.transport === "walletconnect") {
-		if (typeof data.topic !== "string") {
-			throw dappAuthorizationErrors.invalidParams("A WalletConnect revoke requires a topic.");
-		}
-
-		return { transport: "walletconnect", topic: data.topic };
+	if (typeof data.sessionId !== "string" || typeof data.accountGroupId !== "string") {
+		throw dappAuthorizationErrors.invalidParams(
+			"dappSessions.revoke requires a sessionId and an accountGroupId.",
+		);
 	}
 
-	if (data.transport === "injected") {
-		if (typeof data.sessionId !== "string" || typeof data.accountGroupId !== "string") {
-			throw dappAuthorizationErrors.invalidParams(
-				"An injected revoke requires a sessionId and an accountGroupId.",
-			);
-		}
-
-		return {
-			transport: "injected",
-			sessionId: data.sessionId,
-			accountGroupId: data.accountGroupId,
-		};
-	}
-
-	throw dappAuthorizationErrors.invalidParams("dappSessions.revoke has an unknown transport.");
+	return { sessionId: data.sessionId, accountGroupId: data.accountGroupId };
 }
 
 function parseSetPolicyInput(data: unknown): DappSessionSetPolicyInput {
@@ -214,9 +146,7 @@ function parseSetPolicyInput(data: unknown): DappSessionSetPolicyInput {
 	return { sessionId: data.sessionId, methods };
 }
 
-function hostOf(url: string | undefined): string | undefined {
-	if (!url) return undefined;
-
+function hostOf(url: string): string | undefined {
 	try {
 		return new URL(url).host;
 	} catch {

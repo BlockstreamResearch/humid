@@ -36,7 +36,7 @@ export function mapLiquidUtxosForAsset(
 				commitments: txOut.commitments,
 				confidential: utxo.confidential,
 				scriptPubKey: utxo.scriptPubKey,
-				spendable: utxo.spendable,
+				spendable: true,
 				txid: utxo.txid,
 				txOut: utxo.txOut,
 				vout: utxo.vout,

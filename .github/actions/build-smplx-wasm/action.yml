@@ -1,22 +1,11 @@
 name: Build smplx_wasm
 description: >-
-  Build the smplx_wasm WASM package from the vendored `smplx` git submodule so the
-  `file:smplx/crates/wasm/pkg` dependency resolves. Like `lwk_wasm/pkg`, it is a wasm-pack
-  build artifact that is not committed, so it must be produced in CI. The output is cached
-  by the pinned submodule commit, so the Rust build only runs when the submodule bumps.
-  Requires the repo to be checked out with `submodules: recursive`.
-
-  The fork's build script needs a C compiler with a WebAssembly backend — Apple's system
-  clang has none, and neither does a bare ubuntu runner without LLVM's clang on PATH, which
-  is why one is installed rather than assumed. Without it the build fails inside
-  `secp256k1-sys` and `simplicity-sys` with "unable to create target", which points at the
-  crates and misleads.
+  Build `smplx/crates/wasm/pkg`, cached by submodule commit. Needs a checkout with
+  `submodules: recursive`.
 
 inputs:
   cache:
-    description: >-
-      Set to "false" to skip the cache and build from source. Release and deploy jobs
-      do this, so nothing they ship comes from a cache.
+    description: Set to "false" to build without a cache.
     default: "true"
 
 runs:
@@ -30,15 +19,12 @@ runs:
     - name: Restore built smplx pkg
       id: pkg-cache
       if: inputs.cache == 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: smplx/crates/wasm/pkg
         key: smplx-wasm-${{ runner.os }}-${{ steps.smplx.outputs.sha }}
 
-    # 1.91.0 because `crates/simplex` declares it as the workspace's minimum, and the
-    # build tree demands it independently: `ar_archive_writer` reached through wasm-pack
-    # requires 1.88.0. An earlier pin of 1.85.0 built locally on a newer toolchain and
-    # failed here on the runner's, which is the whole reason to pin rather than inherit.
+    # The `rust-version` of smplx's `crates/simplex`.
     - name: Install Rust toolchain (1.91.0 + wasm32)
       if: steps.pkg-cache.outputs.cache-hit != 'true'
       uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
@@ -49,7 +35,7 @@ runs:
     - name: Restore cargo registry + build
       id: cargo-cache
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.cargo/registry/index
@@ -66,9 +52,6 @@ runs:
       with:
         tool: wasm-pack@0.14.0
 
-    # Installed rather than exported: the fork's build script already searches for a clang
-    # with a WebAssembly backend and fails with a clear message when there is none, so
-    # putting one on PATH keeps that guard rather than bypassing it.
     - name: Install a C compiler with a WebAssembly backend
       if: steps.pkg-cache.outputs.cache-hit != 'true'
       shell: bash
@@ -83,7 +66,7 @@ runs:
 
     - name: Save cargo registry + build
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true' && steps.cargo-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.cargo/registry/index
@@ -94,7 +77,7 @@ runs:
 
     - name: Save built smplx pkg
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: smplx/crates/wasm/pkg
         key: ${{ steps.pkg-cache.outputs.cache-primary-key }}

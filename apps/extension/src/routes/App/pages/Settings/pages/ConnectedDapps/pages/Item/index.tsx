@@ -1,6 +1,6 @@
 import { Navigate } from "@tanstack/react-router";
 
-import { connectedDappKey, useConnectedDapps } from "@/routes/App/components/ConnectedDapps";
+import { useConnectedDapps } from "@/routes/App/components/ConnectedDapps";
 import { useSelectedAccount } from "@/routes/App/pages/Home/HomeContext/hooks/useSelectedAccount";
 import { UiSpinner } from "@/ui/UiSpinner";
 
@@ -25,7 +25,7 @@ export function ConnectedDappItemPage() {
 
 	if (!account) return <Navigate replace to="/app/settings" />;
 
-	const dapp = dapps.find((candidate) => connectedDappKey(candidate) === dappKey);
+	const dapp = dapps.find((candidate) => candidate.sessionId === dappKey);
 
 	if (!dapp) {
 		return (
@@ -42,7 +42,7 @@ export function ConnectedDappItemPage() {
 			accountGroupId={account.id}
 			accountName={account.name}
 			dapp={dapp}
-			isRevoking={revokingKey === connectedDappKey(dapp)}
+			isRevoking={revokingKey === dapp.sessionId}
 			onRevoke={() => revoke(dapp)}
 			onToggleMethod={(method, silent) => setMethodSilent(dapp, method, silent)}
 			settingMethod={settingMethod}

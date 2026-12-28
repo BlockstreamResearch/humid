@@ -23,8 +23,6 @@ export type WalletRpcAuthorization = {
 	isGranted: (methodId: string) => boolean;
 };
 
-export const DENY_ALL_AUTHORIZATION: WalletRpcAuthorization = { isGranted: () => false };
-
 export type WalletRpcBaseContext = {
 	authorization: WalletRpcAuthorization;
 	confirm?: WalletRpcConfirmationHandler;

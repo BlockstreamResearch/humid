@@ -3,6 +3,7 @@ import type { AccountGroupRecord } from "@/core/accounts/application/account-reg
 import type { AccountModelState } from "@/core/accounts/application/account-registry/model/account-model";
 import type { DappSessionScope } from "@/core/accounts/application/account-registry/model/dapp-session";
 import type { AccountGroupId } from "@/core/accounts/application/account-registry/model/identifiers";
+import { listAuthorizedAccountGroups } from "@/core/accounts/application/account-registry/operations/listAuthorizedAccountGroups";
 import {
 	CAIP25_METHODS,
 	type Caip25CreateSessionParams,
@@ -34,8 +35,6 @@ import {
 } from "./connectConfirmation";
 import { DappAuthorizationError, dappAuthorizationErrors } from "./errors";
 import { isPreApprovable, preApprovedOnly } from "./methodPolicyPresentation";
-
-const INJECTED_TRANSPORT = "injected" as const;
 
 export const DEFAULT_INJECTED_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -74,6 +73,8 @@ export type DappAuthorizationDependencies = {
 		chainId: string,
 		accountGroupIds: readonly string[],
 	) => Promise<string[]>;
+	/** Dapps see only the identifier scoped to their origin, so two dapps cannot match an account. */
+	scopeAccountIdentifier: (accountIdentifier: string, origin: string) => string;
 	updateAccountModel: (
 		update: (accountModel: AccountModelState) => AccountModelState,
 	) => Promise<AccountModelState>;
@@ -107,6 +108,7 @@ export function createDappAuthorization(
 		resolveConnectedAccountIds,
 		resolveKnownChain,
 		resolveSupportedScope,
+		scopeAccountIdentifier,
 		updateAccountModel,
 		now = () => Date.now(),
 		sessionTtlMs = null,
@@ -120,7 +122,7 @@ export function createDappAuthorization(
 	};
 
 	const findSession = (accountModel: AccountModelState, origin: string) =>
-		registry.findDappSession(accountModel, { now: now(), origin, transport: INJECTED_TRANSPORT });
+		registry.findDappSession(accountModel, { now: now(), origin });
 
 	const requireSession = (accountModel: AccountModelState, origin: string) => {
 		const session = findSession(accountModel, origin);
@@ -198,16 +200,23 @@ export function createDappAuthorization(
 			methods: resolveGrantedMethods(supported.methods, decision.result),
 		};
 
-		const accountsByChain: Record<string, string[]> = {};
+		const orderedAccountGroupIds = listAuthorizedAccountGroups(
+			accountModel,
+			scope.accountGroupIds,
+		).map((group) => group.id);
 
-		if (resolveConnectedAccountIds) {
-			for (const chainId of supported.chains) {
-				accountsByChain[chainId] = await resolveConnectedAccountIds(
-					chainId,
-					scope.accountGroupIds,
-				).catch(() => []);
-			}
-		}
+		const accountsByChain: Record<string, string[]> = resolveConnectedAccountIds
+			? Object.fromEntries(
+					await Promise.all(
+						supported.chains.map(async (chainId) => [
+							chainId,
+							await resolveConnectedAccountIds(chainId, orderedAccountGroupIds)
+								.then((ids) => ids.map((id) => scopeAccountIdentifier(id, requestingOrigin)))
+								.catch(() => []),
+						]),
+					),
+				)
+			: {};
 
 		const sessionScopes = toCaip25Scopes(scope, accountsByChain);
 		const scopedProperties = toCaip25ScopedProperties(scope);
@@ -225,7 +234,6 @@ export function createDappAuthorization(
 				expiresAt,
 				origin: requestingOrigin,
 				scope,
-				transport: INJECTED_TRANSPORT,
 			}).accountModel;
 		});
 
@@ -236,13 +244,15 @@ export function createDappAuthorization(
 		const accountModel = origin ? getAccountModel() : null;
 		const session = accountModel && origin ? findSession(accountModel, origin) : null;
 
-		if (!session || !accountModel) return { sessionScopes: {} };
+		if (!session || !accountModel || !origin) return { sessionScopes: {} };
 
 		return {
 			scopedProperties: toCaip25ScopedProperties(session.scope),
 			sessionScopes: toCaip25Scopes(
 				session.scope,
-				resolveSessionAccountsByChain(accountModel, session.scope),
+				resolveSessionAccountsByChain(accountModel, session.scope, (id) =>
+					scopeAccountIdentifier(id, origin),
+				),
 			),
 		};
 	};
@@ -259,7 +269,6 @@ export function createDappAuthorization(
 
 		await updateAccountModel((model) => revokeInjectedSessionsForOrigin(registry, model, origin));
 
-		// Session gone. On the global injected bus we can't safely raise a per-origin `disconnect`
 		emitWalletEvent("wallet_sessionChanged");
 
 		return { revoked: true };
@@ -368,7 +377,6 @@ export function createDappAuthorization(
 		return { chainId: await commit() };
 	};
 
-	// wallet_switchChain: a PER-CONNECTION scope expansion (no global wallet-wide effect). Injected
 	const switchChain = async ({
 		origin,
 		params,
@@ -493,18 +501,20 @@ function requireUnlocked(accountModel: AccountModelState | null): AccountModelSt
 function resolveSessionAccountsByChain(
 	accountModel: AccountModelState,
 	scope: DappSessionScope,
+	present: (accountIdentifier: string) => string,
 ): Record<string, string[]> {
+	const accountGroups = listAuthorizedAccountGroups(accountModel, scope.accountGroupIds);
 	const accountsByChain: Record<string, string[]> = {};
 
 	for (const chainId of scope.chains) {
 		const accountIds: string[] = [];
 
-		for (const accountGroupId of scope.accountGroupIds) {
+		for (const { id } of accountGroups) {
 			const chainAccount = Object.values(accountModel.chainAccounts).find(
-				(candidate) => candidate.chainId === chainId && candidate.accountGroupId === accountGroupId,
+				(candidate) => candidate.chainId === chainId && candidate.accountGroupId === id,
 			);
 
-			if (chainAccount) accountIds.push(chainAccount.accountIdentifier);
+			if (chainAccount) accountIds.push(present(chainAccount.accountIdentifier));
 		}
 
 		accountsByChain[chainId] = accountIds;
@@ -558,7 +568,7 @@ function resolveGrantedAccountGroupIds(
 
 function injectedSessionIdsForOrigin(accountModel: AccountModelState, origin: string) {
 	return Object.values(accountModel.dappSessions)
-		.filter((session) => session.transport === INJECTED_TRANSPORT && session.origin === origin)
+		.filter((session) => session.origin === origin)
 		.map((session) => session.id);
 }
 

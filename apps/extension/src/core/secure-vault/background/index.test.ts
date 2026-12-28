@@ -1,6 +1,7 @@
 import { afterAll, expect, mock, setSystemTime, test } from "bun:test";
 
 const areas = { local: new Map<string, unknown>(), session: new Map<string, unknown>() };
+let beforeSet = async () => {};
 
 const storageArea = (area: Map<string, unknown>) => ({
 	get: async (key: string | null) =>
@@ -9,6 +10,7 @@ const storageArea = (area: Map<string, unknown>) => ({
 		for (const key of [keys].flat()) area.delete(key);
 	},
 	set: async (items: Record<string, unknown>) => {
+		await beforeSet();
 		for (const [key, value] of Object.entries(items)) area.set(key, structuredClone(value));
 	},
 });
@@ -25,10 +27,28 @@ mock.module("./records", () => ({
 }));
 
 const vault = await import("./index");
+const { walletVaultBackground: wallet } = await import("../application/wallet-vault/background");
 
 const PASSWORD = "correct horse";
 
 afterAll(() => setSystemTime());
+
+async function holdWrite() {
+	const started = Promise.withResolvers<void>();
+	const finished = Promise.withResolvers<void>();
+
+	beforeSet = () => {
+		started.resolve();
+
+		return finished.promise;
+	};
+
+	const write = wallet.keyManager.updateState((state) => state);
+
+	await started.promise;
+
+	return { finish: finished.resolve, write };
+}
 
 test("a wallet is never created with a password shorter than the policy allows", async () => {
 	await expect(vault.createSecureVault({ passphrase: "short" })).rejects.toThrow(
@@ -69,4 +89,35 @@ test("guesses sent all at once still count one by one, and the pause outlives th
 
 	expect((await vault.getSecureVaultStatus()).isUnlocked).toBe(true);
 	expect(areas.local.has("secure-vault:unlock-throttle")).toBe(false);
+});
+
+test("a write that ends after a lock leaves the wallet locked", async () => {
+	await wallet.reset();
+	await wallet.create({ passphrase: PASSWORD, seedMaterial: "seed" });
+
+	const { finish, write } = await holdWrite();
+
+	await wallet.lock();
+	finish();
+	await write;
+
+	expect(() => wallet.keyManager.getState()).toThrow("Wallet is locked");
+	expect((await wallet.getStatus()).isUnlocked).toBe(false);
+
+	await wallet.unlock({ passphrase: PASSWORD });
+
+	expect((await wallet.getStatus()).isUnlocked).toBe(true);
+});
+
+test("a reset during a write leaves no wallet behind", async () => {
+	const { finish, write } = await holdWrite();
+	const reset = wallet.reset();
+
+	// Without the wait, the reset would remove the records before this write ends.
+	await Bun.sleep(10);
+	finish();
+	await Promise.all([reset, write]);
+
+	expect([...areas.local.keys()]).toEqual([]);
+	expect((await wallet.getStatus()).hasVault).toBe(false);
 });

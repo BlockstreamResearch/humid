@@ -22,11 +22,11 @@ export function createLiquidPortfolio(chainGroup: LiquidChainGroup, accounts: Li
 
 		return {
 			key,
-			scan: async () => {
+			scan: async (options) => {
 				const target = await accountRuntime.resolveScanTarget(input);
 				void scanTargetStore.save(key, target);
 
-				return accountRuntime.scanPortfolio(target);
+				return accountRuntime.scanPortfolio(target, options);
 			},
 		};
 	}, snapshotStore);
@@ -40,6 +40,7 @@ export function createLiquidPortfolio(chainGroup: LiquidChainGroup, accounts: Li
 		async purgeAccountPortfolio(accountGroupId) {
 			await snapshotStore.removeForAccountGroup(accountGroupId);
 			await scanTargetStore.clear();
+			await accountRuntime.forgetScans();
 		},
 		refreshPortfolio: () => sync.refresh(),
 	};

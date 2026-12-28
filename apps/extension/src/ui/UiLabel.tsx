@@ -6,6 +6,7 @@ import { cn } from "@/theme/utils.ts";
 
 function Label({ className, ...props }: React.ComponentProps<"label">) {
 	return (
+		// oxlint-disable-next-line jsx-a11y/label-has-associated-control -- callers pass htmlFor
 		<label
 			data-slot="label"
 			className={cn(

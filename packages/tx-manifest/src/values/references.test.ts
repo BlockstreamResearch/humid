@@ -77,22 +77,25 @@ describe("what a position refuses", () => {
 		);
 	});
 
-	test("an attribute of a transaction input is written as the input's id and the attribute", () => {
-		expect(parseReference("vault_in.amount_sat")).toEqual({
-			attribute: "amount_sat",
-			form: "input-attribute",
-			name: "vault_in",
-		});
-		expect(parseReference("inputs.vault_in.amount_sat")).toBeUndefined();
+	test("an attribute of a transaction input is written with or without the inputs namespace", () => {
+		for (const text of ["inputs.vault_in.amount_sat", "vault_in.amount_sat"]) {
+			expect(parseReference(text)).toEqual({
+				attribute: "amount_sat",
+				form: "input-attribute",
+				name: "vault_in",
+			});
+		}
+		expect(parseReference("params.vault_in.amount_sat")).toBeUndefined();
 	});
 
 	test("and resolves against the inputs this action actually resolved", () => {
-		const found = resolved("vault_in.amount_sat", "amount", {
-			...SCOPE,
-			inputs: { vault_in: { amount_sat: 50_000n } },
-		});
+		const parts = { ...SCOPE, inputs: { vault_in: { amount_sat: 50_000n } } };
 
-		expect(found).toBe(50_000n);
+		expect(resolved("vault_in.amount_sat", "amount", parts)).toBe(50_000n);
+		expect(resolved("inputs.vault_in.amount_sat", "amount", parts)).toBe(50_000n);
+		expect(
+			new Scope({ ...parts, fee: 100n }).integer("inputs.vault_in.amount_sat - fee", "amount"),
+		).toBe(49_900n);
 	});
 
 	test("and refuses an input this action never resolved, by name", () => {

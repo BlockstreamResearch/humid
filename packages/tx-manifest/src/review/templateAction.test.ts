@@ -108,6 +108,13 @@ const openVault = (manifest: Document = VAULTLET) => ({
 const reviewedAs = async (request: Partial<ActionRequest>) =>
 	asReview(await vaultletReview(request).result);
 
+const withPostBroadcast = (action: string, set: Record<string, string>) =>
+	vaultlet.edited((copy) => {
+		const templates = copy.contract_templates as Record<string, { actions: Document }>;
+
+		(templates.vaultlet_contract!.actions[action] as Document).on_post_broadcast = { set };
+	}).manifest;
+
 describe("a template action against a deployment that exists", () => {
 	test("reports which template the action belongs to", async () => {
 		expect((await reviewedAs(withdraw())).template).toBe("vaultlet_contract");
@@ -197,7 +204,35 @@ describe("a template action against a deployment that exists", () => {
 	});
 
 	test("carries no deployment, since it only spends what exists", async () => {
-		expect((await reviewedAs(withdraw())).createdInstance).toBeUndefined();
+		const reviewed = await reviewedAs(withdraw());
+
+		expect(reviewed.createdInstance).toBeUndefined();
+		expect(reviewed.deployment).toBeUndefined();
+	});
+
+	test("reports the deployment with the field a post-broadcast hook sets", async () => {
+		const manifest = withPostBroadcast("Withdraw", { "instance.VAULT_AMOUNT": "0" });
+
+		expect((await reviewedAs(withdraw(manifest))).deployment).toEqual({
+			...DEPLOYMENT.instance.fields,
+			VAULT_AMOUNT: "0",
+		});
+	});
+
+	test("keeps every other field of that deployment, or refuses one it cannot record", async () => {
+		const manifest = withPostBroadcast("Withdraw", { "instance.VAULT_AMOUNT": "0" });
+		const holding = (extra: unknown) => ({
+			...withdraw(manifest),
+			instance: {
+				instance: {
+					...DEPLOYMENT.instance,
+					fields: { ...DEPLOYMENT.instance.fields, EXTRA: extra },
+				},
+			},
+		});
+
+		expect((await reviewedAs(holding(true))).deployment?.EXTRA).toBe("true");
+		expect(asRefusal(await vaultletReview(holding([1])).result).reason).toContain("Field EXTRA");
 	});
 });
 
@@ -208,6 +243,17 @@ describe("the constructor of the same template", () => {
 		expect(createdInstance?.fields.OWNER_PUB_KEY).toBe(PUBKEY);
 		expect(createdInstance?.fields.RESERVE_COV_HASH).toHaveLength(64);
 		expect(createdInstance?.rounds).toBe(2);
+	});
+
+	test("and reports it as the deployment, with what a post-broadcast hook sets", async () => {
+		const plain = await reviewedAs(openVault());
+		const manifest = withPostBroadcast("OpenVault", {
+			"instance.VAULT_AMOUNT": "instance.VAULT_AMOUNT + fee",
+		});
+		const hooked = await reviewedAs(openVault(manifest));
+
+		expect(plain.deployment).toEqual(plain.createdInstance?.fields);
+		expect(hooked.deployment?.VAULT_AMOUNT).toBe(String(50_000n + hooked.estimatedFeeSats));
 	});
 
 	test("works out a field the document computes rather than recording its text", async () => {

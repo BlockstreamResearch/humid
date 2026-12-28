@@ -5,7 +5,7 @@ import {
 	type TransactionDraft,
 } from "@humid/tx-manifest";
 
-import type { SmplxWasmModule } from "./loadSmplxWasm";
+import type { SmplxElements } from "./loadSmplxWasm";
 
 export type AssembledIssuanceReport = {
 	assetId: string;
@@ -14,8 +14,8 @@ export type AssembledIssuanceReport = {
 	inflationAssetId: string;
 };
 
-export type AssemblingBuilder = Pick<
-	InstanceType<SmplxWasmModule["TransactionBuilder"]>,
+export type AssemblingDraftTransaction = Pick<
+	InstanceType<SmplxElements["DraftTransaction"]>,
 	"addOutput" | "addInput" | "free"
 > & {
 	addProgramInput: (
@@ -86,14 +86,14 @@ export type AssemblingBuilder = Pick<
 	) => AssembledIssuanceReport;
 };
 
-export function assembleReviewedTransaction<Builder extends AssemblingBuilder, Finished>(
+export function assembleReviewedTransaction<DT extends AssemblingDraftTransaction, Finished>(
 	draft: TransactionDraft,
 	input: {
 		blindingPublicKeyHex: string;
 		signingDerivationPath: string;
-		smplx: { TransactionBuilder: new () => Builder };
+		smplx: { DraftTransaction: new () => DT };
 	},
-	finish: (builder: Builder) => Finished,
+	finish: (dt: DT) => Finished,
 ): Finished {
 	if (draft.inputOrder.length === 0) {
 		throw new Refusal(`"${draft.action}" has nothing funding it.`, "shortfall");
@@ -139,11 +139,11 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 		throw new Refusal(`"${draft.action}" spends one of its outputs more than once.`);
 	}
 
-	const builder = new input.smplx.TransactionBuilder();
+	const dt = new input.smplx.DraftTransaction();
 
 	try {
 		if (draft.locktimeHeight !== undefined) {
-			builder.setLocktimeHeight(draft.locktimeHeight);
+			dt.setLocktimeHeight(draft.locktimeHeight);
 		}
 
 		const placed = new Set<string>();
@@ -162,44 +162,40 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 				const witness = witnessValuesJson(program.witnessValues);
 
 				if (issuance?.kind === "reissue") {
-					builder
-						.addProgramReissuanceInput(
-							program.txid,
-							program.vout,
-							program.txOutHex,
-							program.source,
-							program.argumentsJson,
-							witness,
-							program.signatureWitness,
-							issuance.assetAmountSats,
-							simplexEntropy(issuance.entropy),
-							program.blindingSecretsJson ?? "",
-							program.extraLeavesJson,
-							program.includeDebugSymbols,
-							input.signingDerivationPath,
-						)
-						.free();
+					dt.addProgramReissuanceInput(
+						program.txid,
+						program.vout,
+						program.txOutHex,
+						program.source,
+						program.argumentsJson,
+						witness,
+						program.signatureWitness,
+						issuance.assetAmountSats,
+						simplexEntropy(issuance.entropy),
+						program.blindingSecretsJson ?? "",
+						program.extraLeavesJson,
+						program.includeDebugSymbols,
+						input.signingDerivationPath,
+					).free();
 				} else if (issuance) {
-					builder
-						.addProgramIssuanceInput(
-							program.txid,
-							program.vout,
-							program.txOutHex,
-							program.source,
-							program.argumentsJson,
-							witness,
-							program.signatureWitness,
-							issuance.assetAmountSats,
-							issuance.inflationAmountSats,
-							undefined,
-							program.blindingSecretsJson,
-							program.extraLeavesJson,
-							program.includeDebugSymbols,
-							input.signingDerivationPath,
-						)
-						.free();
+					dt.addProgramIssuanceInput(
+						program.txid,
+						program.vout,
+						program.txOutHex,
+						program.source,
+						program.argumentsJson,
+						witness,
+						program.signatureWitness,
+						issuance.assetAmountSats,
+						issuance.inflationAmountSats,
+						undefined,
+						program.blindingSecretsJson,
+						program.extraLeavesJson,
+						program.includeDebugSymbols,
+						input.signingDerivationPath,
+					).free();
 				} else {
-					builder.addProgramInput(
+					dt.addProgramInput(
 						program.txid,
 						program.vout,
 						program.txOutHex,
@@ -215,7 +211,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 				}
 
 				if (program.unusedWitnesses) {
-					builder.setUnusedWitnesses(index, program.unusedWitnesses);
+					dt.setUnusedWitnesses(index, program.unusedWitnesses);
 				}
 
 				continue;
@@ -225,7 +221,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 			refuseUnsignable(utxo);
 
 			if (!issuance) {
-				builder.addInput(
+				dt.addInput(
 					utxo.txid,
 					utxo.vout,
 					utxo.txOut,
@@ -238,7 +234,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 
 			const issued =
 				issuance.kind === "reissue"
-					? builder.addReissuanceInput(
+					? dt.addReissuanceInput(
 							utxo.txid,
 							utxo.vout,
 							utxo.txOut,
@@ -247,7 +243,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 							utxo.blindingSecretsJson ?? "",
 							utxo.derivationPath,
 						)
-					: builder.addIssuanceInput(
+					: dt.addIssuanceInput(
 							utxo.txid,
 							utxo.vout,
 							utxo.txOut,
@@ -263,7 +259,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 
 		for (const [index, { sequence }] of draft.inputOrder.entries()) {
 			if (sequence !== undefined) {
-				builder.setInputSequence(index, sequence);
+				dt.setInputSequence(index, sequence);
 			}
 		}
 
@@ -277,7 +273,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 		}
 
 		for (const output of draft.outputs) {
-			builder.addOutput(
+			dt.addOutput(
 				output.scriptPubKeyHex,
 				output.sats,
 				output.asset,
@@ -287,7 +283,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 			);
 		}
 
-		return finish(builder);
+		return finish(dt);
 	} catch (error) {
 		if (error instanceof Refusal) {
 			throw error;
@@ -298,7 +294,7 @@ export function assembleReviewedTransaction<Builder extends AssemblingBuilder, F
 			"built-something-else",
 		);
 	} finally {
-		builder.free();
+		dt.free();
 	}
 }
 

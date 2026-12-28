@@ -1,19 +1,14 @@
 name: Build lwk_wasm
 description: >-
-  Build the lwk_wasm WASM package from the vendored `lwk` git submodule so the
-  `file:lwk/lwk_wasm/pkg` dependency resolves. `lwk_wasm/pkg` is a wasm-pack build
-  artifact that is not committed, so it must be produced in CI. The output is cached by
-  the pinned submodule commit, build profile and simplicity feature. Requires the repo
-  to be checked out with `submodules: recursive`.
+  Build `lwk/lwk_wasm/pkg` with the `simplicity` feature, cached by submodule commit and
+  profile. Needs a checkout with `submodules: recursive`.
 
 inputs:
   cache:
-    description: >-
-      Set to "false" to skip the cache and build from source. Release and deploy jobs
-      do this, so nothing they ship comes from a cache.
+    description: Set to "false" to build without a cache.
     default: "true"
   profile:
-    description: "wasm-pack profile: `release` (optimized, small wasm) or `dev` (fast, large wasm)."
+    description: "wasm-pack profile: `release` or `dev`."
     default: release
 
 runs:
@@ -27,7 +22,7 @@ runs:
     - name: Restore built lwk_wasm/pkg
       id: pkg-cache
       if: inputs.cache == 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: lwk/lwk_wasm/pkg
         key: lwk-wasm-${{ runner.os }}-${{ steps.lwk.outputs.sha }}-${{ inputs.profile }}-simplicity
@@ -42,7 +37,7 @@ runs:
     - name: Restore cargo registry + build
       id: cargo-cache
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.cargo/registry/index
@@ -67,7 +62,7 @@ runs:
 
     - name: Save cargo registry + build
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true' && steps.cargo-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.cargo/registry/index
@@ -78,7 +73,7 @@ runs:
 
     - name: Save built lwk_wasm/pkg
       if: inputs.cache == 'true' && steps.pkg-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: lwk/lwk_wasm/pkg
         key: ${{ steps.pkg-cache.outputs.cache-primary-key }}

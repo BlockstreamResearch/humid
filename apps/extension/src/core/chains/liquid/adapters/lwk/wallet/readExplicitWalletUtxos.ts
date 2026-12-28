@@ -55,7 +55,6 @@ export function readExplicitWalletUtxos(wollet: LwkWollet): LiquidUtxoSnapshot[]
 				derivationPath: `${chain}/${index}`,
 				rawAssetId: unblinded.asset().toString(),
 				scriptPubKey: owned.scriptPubkey().toString(),
-				spendable: owned.height() !== undefined,
 				txid,
 				txOut: txOut.hex,
 				vout,

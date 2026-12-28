@@ -32,6 +32,8 @@ export const BinaryChallenge: Story = {
 	play: async ({ args, canvasElement }) => {
 		const canvas = within(canvasElement);
 
+		await expect(canvas.getByText("Identity for this dapp")).toBeVisible();
+		await expect(canvas.getByText("Key 0 for this dapp")).toBeVisible();
 		await expect(canvas.getByText("3a9f 21c0 7b5e d184")).toBeVisible();
 		await expect(canvas.getByText(args.data.challenge)).toBeVisible();
 	},
@@ -40,16 +42,21 @@ export const BinaryChallenge: Story = {
 export const TextChallenge: Story = {
 	args: {
 		data: {
-			challenge: "4c6f6720696e20746f204c656e64696e67",
+			challenge: "5369676e20696e20746f204c656e64696e673a206e6f6e636520376633613263",
 			fingerprint: "c1d2e3f4a5b6c7d8",
-			identity: "ssh://lending@app.lending.example",
+			identity: "https://lending@app.lending.example/login",
 			index: 0,
 			kind: SIGN_IDENTITY_CONFIRMATION_KIND,
 			network: "Liquid Testnet",
-			text: "Log in to Lending",
+			text: "Sign in to Lending: nonce 7f3a2c",
 		},
 	},
-	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Log in to Lending")).toBeVisible();
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+
+		await expect(canvas.getByText("lending")).toBeVisible();
+		await expect(canvas.getByText(args.data.identity)).toBeVisible();
+		await expect(canvas.getByText("Key 0 for this dapp · /login")).toBeVisible();
+		await expect(canvas.getByText("Sign in to Lending: nonce 7f3a2c")).toBeVisible();
 	},
 };

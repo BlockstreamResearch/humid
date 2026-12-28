@@ -111,7 +111,6 @@ export type PortfolioUtxo = {
 	confidential: boolean;
 	rawAssetId: string;
 	scriptPubKey: string;
-	spendable: boolean;
 	txid: string;
 	txOut: string;
 	vout: number;

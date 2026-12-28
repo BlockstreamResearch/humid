@@ -1,9 +1,4 @@
 import dayjs from "dayjs";
-import "dayjs/locale/en";
-
-export function setDayjsLocale(locale: string) {
-	dayjs.locale(locale);
-}
 
 export function handleTimestamp(timestamp: number) {
 	const nowMs = dayjs().valueOf();
@@ -13,10 +8,6 @@ export function handleTimestamp(timestamp: number) {
 	}
 
 	return dayjs(timestamp);
-}
-
-export function formatDateDMYT(date: Date | number) {
-	return dayjs(date).format("DD.MM.YYYY HH:mm");
 }
 
 export function formatTimeAgo(timestamp: number, now: number = Date.now()): string {
@@ -33,20 +24,6 @@ export function formatTimeAgo(timestamp: number, now: number = Date.now()): stri
 	if (hours < 24) return `${hours}h ago`;
 
 	return `${Math.floor(hours / 24)}d ago`;
-}
-
-export function formatByteLength(length: number) {
-	const units = ["B", "KB", "MB", "GB", "TB"];
-
-	let unitIndex = 0;
-	let currentLength = length;
-
-	while (currentLength > 1024 && unitIndex < units.length - 1) {
-		currentLength /= 1024;
-		unitIndex++;
-	}
-
-	return `${currentLength.toFixed(2)} ${units[unitIndex]}`;
 }
 
 export function truncateMiddle(value: string, lead = 6, tail = 4) {

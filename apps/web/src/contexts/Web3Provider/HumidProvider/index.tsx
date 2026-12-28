@@ -217,5 +217,6 @@ export const HumidProvider = ({ children }: PropsWithChildren) => {
 		wallet,
 	};
 
+	// oxlint-disable-next-line react/jsx-no-constructed-context-values -- AppKit hooks return new functions on every render
 	return <humidContext.Provider value={value}>{children}</humidContext.Provider>;
 };

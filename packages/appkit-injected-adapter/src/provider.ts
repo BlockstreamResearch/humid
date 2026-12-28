@@ -7,11 +7,7 @@ type CreateInjectedProviderOptions = {
 	timeoutMs?: number;
 };
 
-/**
- * Wrap the raw injected provider in an AppKit-compatible provider with a small event fan-out. The
- * raw global is resolved lazily per request via `getProvider`, so a fresh page load — where the
- * wallet injects a tick late — still works, most importantly AppKit's restore-on-load.
- */
+/** Resolves the injected provider per request, so a wallet injected after page load still works. */
 export function createInjectedProvider(
 	getProvider: () => RawInjectedProvider | undefined,
 	{ connectorId, timeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS }: CreateInjectedProviderOptions,

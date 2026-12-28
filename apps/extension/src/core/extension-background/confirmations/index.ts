@@ -19,6 +19,8 @@ import type { BackgroundMessageBus } from "../transport";
 
 const CONFIRMATION_TIMEOUT_MS = 120_000;
 const NOTIFICATION_SETTLE_MS = 200;
+const WINDOW_LOAD_TIMEOUT_MS = 10_000;
+const WINDOW_RETRY_MS = 50;
 const UNLOCK_PRIORITY = 1;
 
 export type ConfirmationResponder = {
@@ -68,17 +70,20 @@ export function createConfirmationResponder(
 		// The popup answers once the outcome is dismissed; a newer request may replace it first.
 		const show = (outcome: ConfirmationOutcome) => {
 			showsOutcome = true;
-			messageBus
-				.sendMessage(MsgProtocolRequestMethods.ShowOutcome, { id, data: outcome }, "popup")
-				.then(
-					() => closeWindowWhenIdle.maybeExecute(),
-					() => undefined,
-				);
+			onceListening(() =>
+				messageBus.sendMessage(
+					MsgProtocolRequestMethods.ShowOutcome,
+					{ id, data: outcome },
+					"popup",
+				),
+			).then(
+				() => closeWindowWhenIdle.maybeExecute(),
+				() => undefined,
+			);
 		};
 
 		try {
-			// The clock runs while the review is prepared too, so a review that never returns
-			// cannot hold up the approvals queued after the review.
+			// Covers preparing the review too, so a review that never returns cannot hold up the queue.
 			timeout = setTimeout(() => entry.settle({ approved: false }), CONFIRMATION_TIMEOUT_MS);
 			windowId = await openNotification();
 			if (entry.settled) return;
@@ -106,11 +111,16 @@ export function createConfirmationResponder(
 					entry.settle(response.data ?? { approved: false });
 				},
 			);
-			// The popup handler only returns after the user decides, so it cannot gate the queue:
-			// timeouts, unlocks elsewhere and cancellation settle the entry without the popup.
-			messageBus
-				.sendMessage(MsgProtocolRequestMethods.RequestConfirmation, { id, data: request }, "popup")
-				.catch(entry.fail);
+			// Not awaited: a timeout, an unlock elsewhere or a cancellation settles without the popup.
+			onceListening(async () => {
+				if (entry.settled) return;
+
+				await messageBus.sendMessage(
+					MsgProtocolRequestMethods.RequestConfirmation,
+					{ id, data: request },
+					"popup",
+				);
+			}).catch(entry.fail);
 			const decision = await entry.decision;
 
 			if (decision.approved && request.completes) {
@@ -204,6 +214,21 @@ export function createConfirmationResponder(
 			await unlock.decision.catch(() => undefined);
 		},
 	};
+}
+
+/** A new window rejects messages until its page has loaded, which takes longer on a busy computer. */
+async function onceListening(
+	send: () => Promise<unknown>,
+	deadline = Date.now() + WINDOW_LOAD_TIMEOUT_MS,
+): Promise<void> {
+	try {
+		await send();
+	} catch (error) {
+		if (!messageOf(error).includes("No handler registered") || Date.now() > deadline) throw error;
+
+		await sleep(WINDOW_RETRY_MS);
+		await onceListening(send, deadline);
+	}
 }
 
 function messageOf(error: unknown): string {

@@ -1,22 +1,12 @@
-import type { SyncWorkerClient } from "./createWorkerScanClient";
-import {
-	readActivity as runReadActivity,
-	scanAndRead as runScanAndRead,
-	scanFresh as runScanFresh,
-} from "./liquidScanCore";
+import { expireScans, forgetScans, readActivity, scan, scanAndRead } from "./liquidScanCore";
+import type { SyncWorkerClient } from "./SyncWorkerClient";
 
 export function createInlineScanClient(): SyncWorkerClient {
-	let seq = 0;
-
 	return {
-		async readActivity(input) {
-			return runReadActivity({ ...input, id: (seq += 1) });
-		},
-		async scan(input) {
-			return { updateBytes: await runScanFresh({ ...input, id: (seq += 1) }) };
-		},
-		async scanAndRead(input) {
-			return runScanAndRead({ ...input, id: (seq += 1) });
-		},
+		expireScans: async (input) => expireScans(input),
+		forgetScans,
+		readActivity: async (input) => readActivity(input),
+		scan,
+		scanAndRead,
 	};
 }

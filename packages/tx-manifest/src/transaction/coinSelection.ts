@@ -8,7 +8,6 @@ export type SelectableUtxo = {
 	confidential?: boolean;
 	derivationPath?: string;
 	scriptPubKeyHex?: string;
-	spendable: boolean;
 	txOut: string;
 	txid: string;
 	vout: number;
@@ -21,12 +20,12 @@ export function selectCoins(available: SelectableUtxo[], needed: bigint): CoinSe
 		throw new Refusal("Nothing to fund.", "shortfall");
 	}
 
-	const spendable = byOutpoint(available.filter((utxo) => utxo.spendable)).toSorted(byLargestFirst);
+	const ordered = byOutpoint(available).toSorted(byLargestFirst);
 
 	const selected: SelectableUtxo[] = [];
 	let totalSats = 0n;
 
-	for (const utxo of spendable) {
+	for (const utxo of ordered) {
 		if (totalSats >= needed) {
 			break;
 		}

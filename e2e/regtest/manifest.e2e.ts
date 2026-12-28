@@ -11,10 +11,10 @@ const LIFECYCLES = [
 		{ preset: "dex", actions: ["MakeOffer", "Settle", "ClaimPayout", "MakeOffer", "Refund"] },
 	],
 	[
-		{ preset: "multiasset", actions: ["MintReissuable"] },
 		{
 			preset: "lending_v2",
 			actions: [
+				"MintReissuable",
 				"Prepare",
 				"IssueUtilityNFTs",
 				"LockCollateral",
@@ -34,10 +34,10 @@ const LIFECYCLES = [
 		},
 	],
 	[
-		{ preset: "multiasset", actions: ["MintReissuable"] },
 		{
 			preset: "lending_v3",
 			actions: [
+				"MintReissuable",
 				"CreateFactory",
 				"CreateOffer",
 				"CancelOffer",

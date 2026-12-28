@@ -25,9 +25,29 @@ describe("the blinding factors a manifest states", () => {
 	});
 
 	test("work out an expression, so a covenant can advance the factor it spends", () => {
-		expect(factors({ value_bf: "params.FACTOR + 1" }, { FACTOR: 1 }).valueBlindingFactor).toBe(
-			`02${"00".repeat(31)}`,
+		const factor = `0x${"b1".repeat(32)}`;
+
+		expect(factors({ value_bf: "params.FACTOR + 1" }, { FACTOR: factor }).valueBlindingFactor).toBe(
+			`b2${"b1".repeat(31)}`,
 		);
+	});
+
+	test("read a referenced 32-byte factor like the equal literal", () => {
+		const hex = `0x${"b1".repeat(32)}`;
+		const decimal = (2n ** 255n + 7n).toString();
+
+		expect(factors({ asset_bf: "params.ABF" }, { ABF: hex })).toEqual(factors({ asset_bf: hex }));
+		expect(factors({ value_bf: "params.VBF" }, { VBF: decimal })).toEqual(
+			factors({ value_bf: decimal }),
+		);
+	});
+
+	test("refuse a referenced factor equal to the curve order", () => {
+		const order = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+
+		expect(
+			refusalOf(() => factors({ asset_bf: "params.ABF" }, { ABF: order.toString() })).reject,
+		).toBe("document-fault");
 	});
 
 	test("leave a factor the manifest does not state to the signer", () => {

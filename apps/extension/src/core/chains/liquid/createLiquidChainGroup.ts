@@ -2,7 +2,6 @@ import { createLwkWalletBackend } from "./adapters/lwk/createLwkWalletBackend";
 import { createLwkLiquidIdentityBackend } from "./adapters/lwk/identity/createLwkLiquidIdentityBackend";
 import { getSyncWorkerClient } from "./adapters/lwk/sync-worker/createSyncWorkerClient";
 import { processCtDependencies } from "./adapters/processCtDependencies";
-import { createLiquidWalletConnectAdapter } from "./adapters/walletconnect/createLiquidWalletConnectAdapter";
 import { createLiquidRpcRouter } from "./application/createLiquidRpcRouter";
 import { quoteTransferSpeeds, readSpeedRates } from "./application/feeSpeeds";
 import { createBuiltInLiquidChains } from "./chains/createBuiltInLiquidChains";
@@ -40,6 +39,7 @@ export function createLiquidChainGroup(): LiquidChainGroup {
 					rawAssetId,
 				});
 			},
+			forgetScans: () => getSyncWorkerClient().forgetScans(),
 			async getReceiveAddress(input) {
 				const account = await walletBackend.resolveAccount(input);
 
@@ -74,10 +74,11 @@ export function createLiquidChainGroup(): LiquidChainGroup {
 
 				return { chain: input.chain, descriptor: account.descriptor };
 			},
-			async scanPortfolio(target) {
+			async scanPortfolio(target, options) {
 				const snapshot = await getSyncWorkerClient().scanAndRead({
 					chain: target.chain,
 					descriptor: target.descriptor,
+					force: options?.force,
 				});
 
 				return { assets: snapshot.assets, utxos: snapshot.utxos };
@@ -92,10 +93,6 @@ export function createLiquidChainGroup(): LiquidChainGroup {
 		},
 		chains: createBuiltInLiquidChains(),
 		id: LIQUID_CHAIN_GROUP_ID,
-		walletConnectAdapter: createLiquidWalletConnectAdapter({
-			dispatcher: walletRpcDispatcher,
-			walletBackend,
-		}),
 		walletRpcDispatcher,
 	};
 }

@@ -34,7 +34,7 @@ export function LiquidAssetAbout({
 					{metadata.verified ? (
 						<UiBadge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-500">
 							<HugeiconsIcon icon={CheckmarkBadge01Icon} size={12} />
-							In registry
+							Verified
 						</UiBadge>
 					) : (
 						<span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">

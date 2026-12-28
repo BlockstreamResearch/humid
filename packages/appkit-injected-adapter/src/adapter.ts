@@ -3,10 +3,8 @@ import type { CaipAddress, CaipNetwork, ChainNamespace, Hex } from "@reown/appki
 import {
 	AdapterBlueprint,
 	CoreHelperUtil,
-	WalletConnectConnector,
 	type ChainAdapterConnector,
 } from "@reown/appkit-controllers";
-import type UniversalProvider from "@walletconnect/universal-provider";
 
 import { createInjectedProvider, waitForProvider } from "./provider";
 import {
@@ -50,19 +48,7 @@ export class InjectedCaipAdapter extends AdapterBlueprint<ChainAdapterConnector>
 		});
 	}
 
-	async setUniversalProvider(universalProvider: UniversalProvider) {
-		if (!this.namespace) {
-			throw new Error("InjectedCaipAdapter:setUniversalProvider - namespace is required");
-		}
-
-		this.addConnector(
-			new WalletConnectConnector({
-				provider: universalProvider,
-				caipNetworks: this.getCaipNetworks(this.namespace),
-				namespace: this.namespace,
-			}),
-		);
-	}
+	async setUniversalProvider() {}
 
 	async connect(params: AdapterBlueprint.ConnectParams) {
 		if (params.id !== this.options.connector.id) {

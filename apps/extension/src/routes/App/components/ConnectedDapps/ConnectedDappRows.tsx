@@ -4,18 +4,16 @@ import type { ReactNode } from "react";
 
 import type { ConnectedDappView } from "@/core/dapp-sessions/model";
 
-import { connectedDappKey } from "./useConnectedDapps";
-
 export function ConnectedDappRows({
 	dapps,
 	isError,
 	isLoading,
-	row,
+	renderRow,
 }: {
 	dapps: ConnectedDappView[];
 	isError: boolean;
 	isLoading: boolean;
-	row: (dapp: ConnectedDappView, key: string) => ReactNode;
+	renderRow: (dapp: ConnectedDappView) => ReactNode;
 }) {
 	if (isLoading) {
 		return <ListMessage>Loading connected dapps…</ListMessage>;
@@ -37,9 +35,7 @@ export function ConnectedDappRows({
 		);
 	}
 
-	return (
-		<div className="flex flex-col">{dapps.map((dapp) => row(dapp, connectedDappKey(dapp)))}</div>
-	);
+	return <div className="flex flex-col">{dapps.map(renderRow)}</div>;
 }
 
 function ListMessage({ children }: { children: ReactNode }) {

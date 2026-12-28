@@ -3,8 +3,6 @@ import { z } from "zod";
 import { decodeHex, encodeHex } from "../chain/hex";
 import { type Leaf, leafSchema } from "../document/schema";
 import { Refusal } from "../refusal";
-import { Expression } from "../values/expression";
-import { parseReference } from "../values/references";
 import { Scope, type ScopeParts } from "../values/scope";
 import { FormatType } from "./formatTypes";
 
@@ -95,32 +93,15 @@ function encodePiece(
 	}
 
 	const natural = Refusal.amend(
-		() => [...FormatType.named(declared.type).bytes(readValue(declared.value, at, input))],
+		() => [
+			...FormatType.named(declared.type).bytes(
+				input.scope.text("its value", declared.value, "stateLeaf"),
+			),
+		],
 		(reason) => `${at}: ${reason}`,
 	);
 
 	return padBytes(orderBytes(natural, declared.endian, at), declared.pad_to, declared.align, at);
-}
-
-function readValue(declared: string, at: string, input: { scope: Scope }): string {
-	const found = Refusal.amend(
-		() => leafValue(declared, input.scope),
-		(reason) => `${at}: ${reason}`,
-	);
-
-	if (typeof found !== "string") {
-		throw new Refusal(`${at} resolves to a value this runtime cannot encode.`);
-	}
-
-	return found;
-}
-
-function leafValue(declared: string, scope: Scope): unknown {
-	if (Expression.computes(declared)) {
-		return String(scope.integer(declared, "stateLeaf"));
-	}
-
-	return parseReference(declared) === undefined ? declared : scope.reference(declared, "stateLeaf");
 }
 
 function orderBytes(bytes: number[], endian: string | undefined, at: string): number[] {

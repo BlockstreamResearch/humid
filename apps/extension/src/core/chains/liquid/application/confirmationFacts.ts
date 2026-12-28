@@ -1,3 +1,4 @@
+import type { KnownAssets } from "@/common/Confirmation/ShownAsset";
 import type { TransactionReceiptData } from "@/common/Confirmation/TransactionReceipt";
 
 import { liquidChainLabel } from "../chains/LiquidChainRecord";
@@ -5,8 +6,6 @@ import { LIQUID_NATIVE_ASSET, type LiquidAssetMetadata } from "../domain/LiquidA
 import { liquidExplorerTxUrl } from "../presentation/liquidExplorerTxUrl";
 import type { LiquidWalletAccount } from "./backends/LiquidWalletBackend";
 import type { LiquidRpcMethodContext } from "./LiquidRpcContext";
-
-export type KnownAsset = { decimals: number; ticker: string };
 
 export function accountNameOf(
 	context: Pick<LiquidRpcMethodContext, "keyManagerState">,
@@ -23,15 +22,17 @@ export function accountNameOf(
 export async function readKnownAssets(
 	context: Pick<LiquidRpcMethodContext, "readPortfolioSnapshot">,
 	account: LiquidWalletAccount,
-): Promise<Record<string, KnownAsset>> {
+): Promise<KnownAssets> {
 	const snapshot =
 		account.accountGroupId === undefined
 			? null
 			: await context.readPortfolioSnapshot?.(account.accountGroupId, account.chainId);
 	const held = (snapshot?.data.assets ?? [])
-		.filter(({ metadata }) => (metadata as LiquidAssetMetadata).verified)
+		.map((asset) => ({ ...asset, metadata: asset.metadata as LiquidAssetMetadata }))
+		.filter(({ metadata }) => metadata.verified)
 		.map(
-			(asset) => [asset.rawAssetId, { decimals: asset.decimals, ticker: asset.symbol }] as const,
+			({ decimals, metadata: { issuerDomain }, rawAssetId, symbol }) =>
+				[rawAssetId, { decimals, issuerDomain, ticker: symbol }] as const,
 		);
 
 	return {

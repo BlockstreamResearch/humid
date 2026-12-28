@@ -12,7 +12,8 @@ const fromDapp = <T>(value: T) => brand(value, "dapp");
 const verified = <T>(value: T) => brand(value, "verified");
 
 const LBTC = "144c654344aa716d6f3abcc1ca90e5641e4e2a7f633bc09fe3baf64585819a49";
-const RECEIPT = "3f9a8d6c2b1e4f7a9c0d5e3b8a6f1c2d4e7b9a0c3d5f8e1b2a4c6d9f0e3c21e";
+export const USDT = "b612eb46313a2cd6ebabd8b7a8eed5696e29898b87a43bff41c94f51acef9d73";
+export const RECEIPT = "3f9a8d6c2b1e4f7a9c0d5e3b8a6f1c2d4e7b9a0c3d5f8e1b2a4c6d9f0e3c21e";
 const FACTORY = "5b7e2c9a4d1f8e3b6a0c7d2e9f4b1a8c5d3e7f0a2b9c6d4e1f8a3b5c7d0e9d913";
 const FACTORY_ADDRESS = "tex1pz4hq7m3y2kxd5r9w8c6n0f4s2a7j3l1g5v9b8t6e4d2q0p8m3d";
 export const PAYEE_ADDRESS = "tex1qnz7rx5dk3y6m8qf2c4v9w0p7l5j3h8g6t4s2xa";
@@ -54,6 +55,7 @@ export const LENDING_SHOWN: ShownConfirmation = {
 			address: computed(CONTRACT_ADDRESS),
 			asset: computed(LBTC),
 			kind: "program",
+			label: fromDapp("Collateral held until repayment"),
 			name: computed("lending_contract"),
 			sats: computed("500000"),
 		},
@@ -106,7 +108,13 @@ export const LENDING_SHOWN: ShownConfirmation = {
 			),
 		},
 	],
-	summary: fromDapp("Lend out 100 USDt against 0.005 L-BTC of collateral."),
+	summary: fromDapp([
+		{ text: "Lend out " },
+		{ asset: USDT, sats: "10000000000" },
+		{ text: " against " },
+		{ asset: LBTC, sats: "500000" },
+		{ text: " of collateral." },
+	]),
 };
 
 const atFee = (feeSats: number): ShownConfirmation => ({
@@ -119,7 +127,10 @@ const atFee = (feeSats: number): ShownConfirmation => ({
 });
 
 export const LENDING_OFFER: ProcessCtConfirmationData = {
-	assets: { [LBTC]: { decimals: 8, ticker: "L-BTC" } },
+	assets: {
+		[LBTC]: { decimals: 8, ticker: "L-BTC" },
+		[USDT]: { decimals: 8, issuerDomain: "tether.to", ticker: "USDt" },
+	},
 	broadcast: true,
 	kind: PROCESS_CT_CONFIRMATION_KIND,
 	network: "Liquid Testnet",

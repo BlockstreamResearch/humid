@@ -38,16 +38,7 @@ function referencedArgument(
 	scope: Scope,
 	typing: Typing,
 ): EncodedArgument {
-	const found = Refusal.amend(
-		() => scope.reference(text, "compileParam"),
-		(reason) => `Compile parameter ${name}: ${reason}`,
-	);
-
-	if (typeof found !== "string") {
-		throw new Refusal(
-			`Compile parameter ${name} resolves to ${text}, which is not a value this runtime can encode yet.`,
-		);
-	}
+	const found = scope.text(`Compile parameter ${name}`, text, "compileParam");
 
 	const reference = parseReference(text);
 	const type =

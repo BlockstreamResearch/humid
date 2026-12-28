@@ -72,14 +72,26 @@ const NAMESPACES: Record<string, ReferenceForm> = {
 const PROGRAM_ARGUMENTS = new Set<ReferencePosition>(["compileParam", "stateLeaf"]);
 
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
-const REFERENCE = new RegExp(`^(?<head>${NAME})(?:\\.(?<tail>${NAME}))?$`);
 
-export const RESERVED_INPUT_IDS = new Set(Object.keys(NAMESPACES));
+export const REFERENCE_TEXT = `${NAME}(?:\\.${NAME}){0,2}`;
+export const QUALIFIED_REFERENCE_TEXT = `${NAME}(?:\\.${NAME}){1,2}`;
+
+const INPUTS = "inputs";
+const REFERENCE = new RegExp(
+	`^(?:${INPUTS}\\.(?<input>${NAME})\\.(?<field>${NAME})|(?<head>${NAME})(?:\\.(?<tail>${NAME}))?)$`,
+);
+
+export const RESERVED_INPUT_IDS = new Set([...Object.keys(NAMESPACES), INPUTS]);
 
 const LITERAL_WORDS = new Set(["false", "true"]);
 
 export function parseReference(text: string): ParsedReference | undefined {
 	const groups = REFERENCE.exec(text.trim())?.groups;
+
+	if (groups?.input && groups.field) {
+		return { attribute: groups.field, form: "input-attribute", name: groups.input };
+	}
+
 	const head = groups?.head;
 
 	if (!head) {

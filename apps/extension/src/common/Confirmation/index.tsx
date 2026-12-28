@@ -30,9 +30,11 @@ const ConfirmContext = createContext<{ confirm: Confirm; showOutcome: ShowOutcom
 	undefined,
 );
 
+const NO_RENDERERS: ConfirmationRenderer[] = [];
+
 export function ConfirmProvider({
 	children,
-	renderers = [],
+	renderers = NO_RENDERERS,
 	idle,
 }: {
 	children: ReactNode;

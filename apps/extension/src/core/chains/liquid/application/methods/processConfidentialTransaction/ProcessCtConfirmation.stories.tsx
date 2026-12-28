@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { ProcessCtConfirmation, ProcessCtUnreadable } from "./ProcessCtConfirmation";
-import { LENDING_OFFER, PAYEE_ADDRESS } from "./processCtFixtures";
+import { LENDING_OFFER, PAYEE_ADDRESS, RECEIPT, USDT } from "./processCtFixtures";
 
 const meta = {
 	title: "Dapp/ContractActionConfirmation",
@@ -25,6 +25,9 @@ export const Default: Story = {
 
 		await expect(canvas.getByRole("heading", { name: "Create offer" })).toBeVisible();
 		await expect(canvas.getByText("Described by the dapp")).toBeVisible();
+		await expect(
+			canvas.getByText("Lend out 100 USDt against 0.005 L-BTC of collateral."),
+		).toBeVisible();
 		await expect(canvas.getByText("−0.00500052")).toBeVisible();
 		await expect(canvas.getByText("Unknown asset, raw units")).toBeVisible();
 		await expect(canvas.getByText("52 sats")).toBeVisible();
@@ -40,7 +43,11 @@ export const Default: Story = {
 		await expect(canvas.getByText("50 bytes")).toBeVisible();
 		await expect(canvas.getByText("Not this account")).toBeVisible();
 		await expect(canvas.getByText("dapp: Lender payout")).toBeVisible();
+		await expect(canvas.getByText("dapp: Collateral held until repayment")).toBeVisible();
 		await expect(canvas.getByText(PAYEE_ADDRESS)).toBeVisible();
+		await expect(canvas.getByText("tether.to")).toBeVisible();
+		await expect(canvas.getByText(USDT)).toBeVisible();
+		await expect(canvas.getByText(RECEIPT)).toBeVisible();
 
 		await userEvent.click(canvas.getByRole("button", { name: /sign and send/i }));
 		await expect(args.onConfirm).toHaveBeenCalledWith({ targetBlocks: 60 });

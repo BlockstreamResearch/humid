@@ -21,6 +21,8 @@ export type PresetStep = {
 	after?: string[];
 	/** The actions whose deployment the step runs under; the latest of any by default. */
 	deployedBy?: string[];
+	/** Another manifest than the preset's own, which the step runs without a deployment. */
+	document?: PresetDocument;
 	from?: string;
 	/** Undefined while something the params need has not been sent yet. */
 	params?: (
@@ -31,7 +33,7 @@ export type PresetStep = {
 	spends?: PresetOutput[];
 };
 
-type PresetDocument = Pick<
+export type PresetDocument = Pick<
 	LiquidProcessConfidentialTransactionParams,
 	"contractSources" | "manifest"
 >;
@@ -90,9 +92,9 @@ export class Preset {
 		return {
 			action: step.action,
 			broadcast: true,
-			...this.#document,
+			...(step.document ?? this.#document),
 			params,
-			...(this.#template === undefined || deployment === undefined
+			...(this.#template === undefined || deployment === undefined || step.document
 				? {}
 				: { instance: { instance: { fields: deployment, template: this.#template } } }),
 			...(earlier === undefined || step.spends === undefined

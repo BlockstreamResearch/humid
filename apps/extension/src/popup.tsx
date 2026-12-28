@@ -1,23 +1,22 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 
-import "@/localization";
-
 import "./popup.css";
 import { initPegasusTransport } from "@webext-pegasus/transport/popup";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
+import { AppErrorBoundary } from "@/common/AppErrorBoundary";
 import { ConfirmProvider } from "@/common/Confirmation";
-import { AppErrorBoundary } from "@/components/AppErrorBoundary";
-import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { initGlobalErrorReporting } from "@/core/report";
 import { prepareSurface } from "@/helpers/surface";
+import { followSystemTheme } from "@/helpers/theme";
 import { router } from "@/routes/router";
 import { authStore } from "@/store/auth";
 
 initPegasusTransport();
 initGlobalErrorReporting();
+followSystemTheme();
 
 const queryClient = new QueryClient();
 const rootElement = document.getElementById("root");
@@ -43,13 +42,11 @@ void bootstrapPopup();
 function Popup() {
 	return (
 		<AppErrorBoundary>
-			<ThemeProvider>
-				<QueryClientProvider client={queryClient}>
-					<ConfirmProvider>
-						<PopupContent />
-					</ConfirmProvider>
-				</QueryClientProvider>
-			</ThemeProvider>
+			<QueryClientProvider client={queryClient}>
+				<ConfirmProvider>
+					<PopupContent />
+				</ConfirmProvider>
+			</QueryClientProvider>
 		</AppErrorBoundary>
 	);
 }

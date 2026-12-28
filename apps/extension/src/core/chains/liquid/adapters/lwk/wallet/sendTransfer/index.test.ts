@@ -4,10 +4,21 @@ import { describe, expect, mock, test } from "bun:test";
 type Recorded = { calls: string[] };
 
 const recorded: Recorded = { calls: [] };
+let confidentialSats = 100_000n;
+let explicitCoins: bigint[] = [];
 const FEE_SATS = 31n;
 
 function makeBuilder() {
+	let available = confidentialSats;
 	const builder = {
+		addExternalUtxos(coins: bigint[]) {
+			for (const coin of coins) {
+				available += coin;
+				recorded.calls.push(`coin:${coin}`);
+			}
+
+			return builder;
+		},
 		addExplicitRecipient(address: { isBlinded: () => boolean }, satoshi: bigint) {
 			if (address.isBlinded()) {
 				throw new Error("Address must be explicit");
@@ -58,6 +69,10 @@ function makeBuilder() {
 			return builder;
 		},
 		finish() {
+			if (available < 5000n) {
+				throw new Error("Insufficient funds: missing 1 units for asset 00");
+			}
+
 			return {
 				outputs: () => [
 					{ amount: () => 5000n, scriptPubkey: () => ({ bytes: () => new Uint8Array(22) }) },
@@ -102,8 +117,12 @@ mock.module("../sentTransactions", () => ({
 	TransactionRefusedError: class extends Error {},
 }));
 
-mock.module("../readWalletData", () => ({
-	readWalletBalanceForAsset: () => "100000",
+mock.module("../getBalance", () => ({
+	getWalletBalanceForAsset: () => "100000",
+}));
+
+mock.module("../explicitWalletCoins", () => ({
+	explicitWalletCoins: () => explicitCoins,
 }));
 
 const { quoteTransfer, sendTransfer } = await import("./index");
@@ -115,7 +134,10 @@ const account = {
 	implementation: {
 		network: {},
 		signer: { sign: (pset: unknown) => pset },
-		wollet: { finalize: (pset: unknown) => pset },
+		wollet: {
+			change: () => ({ address: () => ({ isBlinded: () => true }) }),
+			finalize: (pset: unknown) => pset,
+		},
 	},
 	policyAssetId: `bip122:liquid-testnet/asset:${POLICY}`,
 	rawPolicyAssetId: POLICY,
@@ -167,14 +189,48 @@ describe("which builder call a recipient gets", () => {
 		expect(recorded.calls).toEqual(["explicit:5000"]);
 	});
 
-	test("sending all drains to an explicit output for an address with no blinding key", async () => {
+	test("sending all to an explicit address keeps 1 sat confidential", async () => {
 		blinded = false;
 		await send({ sendAll: true });
-		expect(recorded.calls).toEqual(["sendAllExplicit"]);
+		expect(recorded.calls).toEqual(["sendAllExplicit", "lbtc:1"]);
 
 		blinded = true;
 		await send({ sendAll: true });
 		expect(recorded.calls).toEqual(["sendAll"]);
+	});
+});
+
+describe("explicit coins", () => {
+	const sendHolding = (confidential: bigint, explicit: bigint[], sendAll = false) => {
+		blinded = true;
+		confidentialSats = confidential;
+		explicitCoins = explicit;
+
+		return send({ sendAll }).finally(() => {
+			confidentialSats = 100_000n;
+			explicitCoins = [];
+		});
+	};
+
+	test("stay unspent while confidential coins cover the send", async () => {
+		await sendHolding(100_000n, [7000n]);
+		expect(recorded.calls).toEqual(["lbtc:5000"]);
+	});
+
+	test("join when confidential coins fall short", async () => {
+		await sendHolding(100n, [7000n]);
+		expect(recorded.calls).toEqual(["lbtc:5000", "coin:7000", "lbtc:5000"]);
+	});
+
+	test("always join when sending all", async () => {
+		await sendHolding(100_000n, [7000n], true);
+		expect(recorded.calls).toEqual(["coin:7000", "sendAll"]);
+	});
+
+	test("a send that neither kind covers names the shortage", async () => {
+		await expect(sendHolding(100n, [200n])).rejects.toThrow(
+			"Not enough funds to cover the amount and the network fee.",
+		);
 	});
 });
 
@@ -194,15 +250,22 @@ describe("the fee shown is the fee paid", () => {
 		expect(recorded.calls).toEqual(["rate:250", "lbtc:5000"]);
 	});
 
-	test("sending all quotes what is left after the fee", async () => {
-		const quote = await quoteTransfer(
-			account,
-			{ amount: "0", recipientAddress: "irrelevant", sendAll: true } as never,
-			POLICY,
-			100,
-		);
+	test("sending all quotes what is left after the fee, less the sat an explicit address leaves", async () => {
+		const quoteAll = () =>
+			quoteTransfer(
+				account,
+				{ amount: "0", recipientAddress: "irrelevant", sendAll: true } as never,
+				POLICY,
+				100,
+			);
 
-		expect(quote.amount).toBe((100_000n - FEE_SATS).toString());
+		blinded = true;
+		expect((await quoteAll()).amount).toBe((100_000n - FEE_SATS).toString());
+
+		blinded = false;
+		expect((await quoteAll()).amount).toBe((100_000n - FEE_SATS - 1n).toString());
+
+		blinded = true;
 	});
 
 	test("a send at the reviewed fee goes through", async () => {

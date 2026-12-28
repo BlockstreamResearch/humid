@@ -33,7 +33,7 @@ export function AssetSelector({
 		return (
 			<div className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
 				<AssetGlyph symbol={selected?.symbol ?? "?"} />
-				<span className="font-medium">{selected?.symbol ?? "—"}</span>
+				<span className="font-medium">{selected?.symbol ?? "-"}</span>
 				{selected ? (
 					<span className="text-muted-foreground truncate text-xs">{selected.name}</span>
 				) : null}

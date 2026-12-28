@@ -1,0 +1,11 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.json",
+		"paths": {
+			"@/*": ["./src/*"],
+			"@public": ["./public"]
+		}
+	},
+	"include": ["src", "scripts", ".storybook/**/*.ts", ".storybook/**/*.tsx"]
+}

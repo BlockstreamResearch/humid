@@ -67,7 +67,7 @@ export function resolveAsset(declared: string | undefined, at: string, context: 
 	if (resolved.kind === "deferred") {
 		throw new Refusal(
 			`The asset at ${at} is stated as ${stated.reference}, which resolved to ` +
-				`${found} — another lookup rather than an asset.`,
+				`${found} - another lookup rather than an asset.`,
 			"foreign-asset",
 		);
 	}

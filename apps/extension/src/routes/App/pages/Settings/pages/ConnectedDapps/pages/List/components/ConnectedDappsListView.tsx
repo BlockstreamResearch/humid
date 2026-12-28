@@ -65,11 +65,11 @@ function DappRows({
 	return (
 		<ConnectedDappRows
 			{...rows}
-			row={(dapp, key) => (
+			renderRow={(dapp) => (
 				<Link
-					key={key}
+					key={dapp.sessionId}
 					className="hover:bg-accent flex items-center gap-2 rounded-lg px-2 py-2 transition-colors"
-					params={{ accountGroupId, dappKey: key }}
+					params={{ accountGroupId, dappKey: dapp.sessionId }}
 					to="/app/settings/account/$accountGroupId/connected-dapps/$dappKey"
 				>
 					<DappIdentity

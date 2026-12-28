@@ -95,6 +95,7 @@ export type ManifestReview = TransactionDraft & {
 	programs: ProgramFinding[];
 	programInputs: ReviewedProgramInput[];
 	createdInstance?: CreatedInstance;
+	deployment?: Record<string, string>;
 	estimatedFeeSats: bigint;
 	feeRateSatsPerKvb: number;
 	movements: AssetMovement[];
@@ -121,7 +122,7 @@ export type ReviewDependencies = {
 		abi: ProgramAbiOf;
 		compile: CompileProgram;
 		scriptHashOf: ScriptHashOf;
-		version?: string;
+		versions?: string[];
 	};
 	estimateFee: EstimateFee;
 	wallet: {

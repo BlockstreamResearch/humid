@@ -8,7 +8,9 @@
 	"plugins": ["react", "jsx-a11y", "typescript", "unicorn", "oxc", "import"],
 	"rules": {
 		"react/react-in-jsx-scope": "off",
-		"eslint/no-console": ["warn", { "allow": ["warn", "error"] }]
+		"eslint/no-console": ["warn", { "allow": ["warn", "error"] }],
+		"import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
+		"oxc/no-map-spread": "off"
 	},
 	"overrides": [
 		{
@@ -28,6 +30,12 @@
 				"jsx-a11y/anchor-is-valid": "warn",
 				"jsx-a11y/control-has-associated-label": "warn"
 			}
+		},
+		{
+			"files": ["e2e/**"],
+			"rules": {
+				"eslint/no-await-in-loop": "off"
+			}
 		}
 	],
 	"settings": {
@@ -38,11 +46,8 @@
 	"ignorePatterns": [
 		"lwk/**",
 		"smplx/**",
-		"dist/**",
-		"build/**",
+		"**/dist/**",
 		"node_modules/**",
-		"apps/extension/public/**",
-		"apps/extension/src/api/modules/**/types.ts",
-		"apps/extension/src/assets/**"
+		"apps/extension/public/**"
 	]
 }

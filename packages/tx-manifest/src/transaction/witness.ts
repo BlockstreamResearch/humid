@@ -1,6 +1,6 @@
 import type { Action, ProgramInput } from "../document/manifest";
 import { Refusal } from "../refusal";
-import { parseReference } from "../values/references";
+import { parseReference, QUALIFIED_REFERENCE_TEXT } from "../values/references";
 import type { Scope } from "../values/scope";
 
 export type StaticWitness = {
@@ -46,7 +46,7 @@ export function resolveStaticWitnesses(action: Action, scope: Scope): Map<string
 	return witnesses;
 }
 
-const NAMED = /[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*/g;
+const NAMED = new RegExp(QUALIFIED_REFERENCE_TEXT, "g");
 
 function fill(value: string, scope: Scope): string {
 	return value.replaceAll(NAMED, (text) => {

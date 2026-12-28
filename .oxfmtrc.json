@@ -21,11 +21,9 @@
 		".agents/**",
 		"README.md",
 		"CHANGELOG.md",
-		"dist/**",
-		"build/**",
+		"**/dist/**",
 		"node_modules/**",
 		"apps/extension/public/**",
-		"bun.lock",
-		"apps/extension/src/api/modules/**/types.ts"
+		"bun.lock"
 	]
 }

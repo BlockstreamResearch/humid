@@ -74,7 +74,7 @@ export function ManageCoinsSheet({ open, onOpenChange }: OverlayProps) {
 	const loaded = load.status === "success" ? load.data : undefined;
 	const policyAssetId = loaded?.policyAssetId;
 	const coins = useMemo(
-		() => (loaded?.utxos ?? []).filter((utxo) => utxo.assetId === policyAssetId && utxo.spendable),
+		() => (loaded?.utxos ?? []).filter((utxo) => utxo.assetId === policyAssetId),
 		[loaded, policyAssetId],
 	);
 
@@ -220,7 +220,7 @@ export function ManageCoinsSheet({ open, onOpenChange }: OverlayProps) {
 							) : coins.length === 0 ? (
 								<div className="text-muted-foreground flex flex-col items-center gap-2 py-8 text-center text-sm">
 									<CoinsIcon className="size-6 opacity-60" />
-									No spendable {ticker} coins yet.
+									No {ticker} coins yet.
 								</div>
 							) : (
 								<div className="divide-border border-border divide-y rounded-lg border">

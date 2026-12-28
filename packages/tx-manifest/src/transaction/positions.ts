@@ -31,6 +31,6 @@ export function checkPositions(
 
 function describe(stated: number, total: number): string {
 	return stated < 0
-		? `${total + stated} — the document counts ${stated} from the end`
+		? `${total + stated} - the document counts ${stated} from the end`
 		: `${stated}`;
 }

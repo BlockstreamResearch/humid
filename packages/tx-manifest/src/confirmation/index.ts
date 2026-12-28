@@ -1,4 +1,7 @@
+import { isHash } from "../chain/hex";
+import { integerOf } from "../chain/integers";
 import type { Action, Manifest } from "../document/manifest";
+import type { Ui } from "../document/schema";
 import { Refusal } from "../refusal";
 import type { ManifestReview } from "../review";
 import type { PlannedInput, ReviewedOutput } from "../review/types";
@@ -22,6 +25,7 @@ export type FlowRow = {
 	asset: Provenanced<string>;
 	dataBytes?: number;
 	kind: ReviewedOutput["pays"];
+	label?: Provenanced<string>;
 	name?: Provenanced<string>;
 	/** The x-only key a taproot output pays, exactly as the dapp wrote the key. */
 	outputKey?: Provenanced<string>;
@@ -51,6 +55,9 @@ export type IssuanceRow = {
 	tokenSats: Provenanced<bigint>;
 };
 
+/** An amount written next to its asset travels with that asset, so the wallet can show its units. */
+export type IntentPart = { text: string } | { asset: string; sats?: string };
+
 export type ConfirmationModel = {
 	account: Provenanced<string>;
 	action: Provenanced<string>;
@@ -64,7 +71,7 @@ export type ConfirmationModel = {
 	outputs: FlowRow[];
 	protocol: Provenanced<string>;
 	publishedAmounts: PublishedAmount[];
-	summary?: Provenanced<string>;
+	summary?: Provenanced<IntentPart[]>;
 };
 
 export type ReviewedPlan = Omit<ManifestReview, "confirmation">;
@@ -76,6 +83,10 @@ export function confirmationModel(
 	input: { accountLabel: string; policyAsset: string; scope: Scope },
 ): ConfirmationModel {
 	const summary = intentOf(action, input.scope);
+	const labels = {
+		inputs: labelsOf(action.inputs),
+		outputs: labelsOf(action.outputs),
+	};
 
 	return {
 		account: computed(input.accountLabel),
@@ -92,16 +103,40 @@ export function confirmationModel(
 		feeAsset: computed(input.policyAsset),
 		feeSats: computed(review.estimatedFeeSats),
 		blindedAmounts: blindedAmounts(review),
-		inputs: review.inputOrder.map((planned) => inputRow(review, planned)),
+		inputs: review.inputOrder.map((planned) =>
+			labelled(
+				inputRow(review, planned),
+				planned.source === "program" ? planned.program.id : undefined,
+				labels.inputs,
+			),
+		),
 		netEffect: review.movements.map((movement) => ({
 			asset: computed(movement.asset),
 			sats: computed(movement.sats),
 		})),
-		outputs: review.outputs.map((output) => outputRow(review, output)),
+		outputs: review.outputs.map((output) =>
+			labelled(outputRow(review, output), output.id, labels.outputs),
+		),
 		protocol: fromDapp(manifest.protocol ?? ""),
 		publishedAmounts: publishedAmounts(review),
 		...(summary === undefined ? {} : { summary: fromDapp(summary) }),
 	};
+}
+
+function labelsOf(legs: { label: string; ui?: Ui }[]): Map<string, string> {
+	return new Map(
+		legs.flatMap(({ label, ui }) => {
+			const written = typeof ui === "string" ? ui : ui?.label;
+
+			return written === undefined ? [] : [[label, written] as const];
+		}),
+	);
+}
+
+function labelled(row: FlowRow, id: string | undefined, labels: Map<string, string>): FlowRow {
+	const label = id === undefined ? undefined : labels.get(id);
+
+	return label === undefined ? row : { ...row, label: fromDapp(label) };
 }
 
 function issuanceRow(review: ReviewedPlan, issuance: PlannedIssuance): IssuanceRow {
@@ -225,14 +260,51 @@ export function describeOrigin(origin: Origin): string {
 	}
 }
 
-function intentOf(action: Action, scope: Scope): string | undefined {
-	return action.intent === undefined
-		? undefined
-		: action.intent.replaceAll(/\{(?<ref>[^{}:]+)(?::[^{}]*)?\}/g, (text, ref: string) => {
-				const found = Refusal.attempt(() => scope.reference(ref, "expression"));
+const INTENT_REFERENCE = /\{(?<ref>[^{}:]+)(?::(?<format>[^{}]*))?\}/g;
+const BEFORE_ITS_ASSET = /^ (?:of )?$/;
 
-				return found === undefined ? text : String(found);
-			});
+function intentOf(action: Action, scope: Scope): IntentPart[] | undefined {
+	if (action.intent === undefined) {
+		return undefined;
+	}
+
+	const parts: IntentPart[] = [];
+	let text = "";
+	let amount: string | undefined;
+	let at = 0;
+
+	const endText = () => {
+		if (text !== "") parts.push({ text });
+		text = "";
+	};
+
+	for (const match of action.intent.matchAll(INTENT_REFERENCE)) {
+		const between = action.intent.slice(at, match.index);
+		const found = Refusal.attempt(() =>
+			scope.reference((match.groups?.ref ?? "").trim(), "expression"),
+		);
+
+		at = match.index + match[0].length;
+
+		if (match.groups?.format === "symbol" && typeof found === "string" && isHash(found)) {
+			const sats = BEFORE_ITS_ASSET.test(between) ? amount : undefined;
+
+			text = sats === undefined ? text + between : text.slice(0, -sats.length);
+			endText();
+			parts.push({ asset: found.toLowerCase(), ...(sats === undefined ? {} : { sats }) });
+			amount = undefined;
+		} else {
+			const shown = found === undefined ? match[0] : String(found);
+
+			text += between + shown;
+			amount = integerOf(found) === undefined || !/^\d+$/.test(shown) ? undefined : shown;
+		}
+	}
+
+	text += action.intent.slice(at);
+	endText();
+
+	return parts;
 }
 
 type ShownAmount = { asset: Provenanced<string>; sats: Provenanced<string> };

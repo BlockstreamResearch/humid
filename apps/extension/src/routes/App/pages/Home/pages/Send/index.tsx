@@ -14,7 +14,7 @@ import { chainGroupUis } from "@/routes/App/chainGroupUis";
 
 import { useHome } from "../../HomeContext";
 import { SendForm } from "./components/SendForm";
-import { type SendableAsset, toSendableAssets } from "./model";
+import { knownAssets, type SendableAsset, toSendableAssets } from "./model";
 import { Route } from "./route";
 import { useEstimateMaxSend, useInspectTransfer, useSendTransfer } from "./useSendTransfer";
 
@@ -170,13 +170,7 @@ export function SendPage() {
 		return (
 			<TransactionReceipt
 				receipt={{
-					assets: {
-						[asset.rawAssetId]: { decimals: asset.decimals, ticker: asset.symbol },
-						[nativeAsset.rawAssetId]: {
-							decimals: nativeAsset.decimals,
-							ticker: nativeAsset.symbol,
-						},
-					},
+					assets: knownAssets(asset, nativeAsset),
 					changes: transferChanges({
 						amount: sentQuote.amount,
 						asset: asset.rawAssetId,
@@ -215,5 +209,5 @@ export function SendPage() {
 }
 
 function shownAsset(asset: SendableAsset): ShownAsset {
-	return new ShownAsset(asset.rawAssetId, asset.symbol, asset.decimals);
+	return ShownAsset.of(asset.rawAssetId, knownAssets(asset));
 }

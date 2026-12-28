@@ -36,6 +36,7 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
 
 	const request = parsePageRequest(data);
 
+	// oxlint-disable-next-line unicorn/require-post-message-target-origin -- an extension port, not a window
 	if (request) (port ?? connect()).postMessage(request);
 });
 

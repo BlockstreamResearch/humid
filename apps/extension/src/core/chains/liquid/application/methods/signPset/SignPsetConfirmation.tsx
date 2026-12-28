@@ -1,5 +1,6 @@
 import type { ConfirmationRenderer } from "@/common/Confirmation";
 import {
+	AssetsGroup,
 	ConfirmationDetails,
 	count,
 	DetailsGroup,
@@ -15,18 +16,17 @@ import {
 	ConfirmationNote,
 	ConfirmationSection,
 } from "@/common/Confirmation/ConfirmationParts";
-import { ShownAsset } from "@/common/Confirmation/ShownAsset";
+import { type KnownAssets, ShownAsset } from "@/common/Confirmation/ShownAsset";
 
 import type { LiquidSignPsetReview } from "../../../domain/pset/types";
 import { issuanceNote } from "../../../presentation/issuanceNote";
-import type { KnownAsset } from "../../confirmationFacts";
 import { SignatureScope } from "./SignatureScope";
 
 export const SIGN_PSET_CONFIRMATION_KIND = "liquid.signPset";
 
 export type SignPsetConfirmationData = {
 	account: string;
-	assets: Record<string, KnownAsset>;
+	assets: KnownAssets;
 	broadcast: boolean;
 	kind: typeof SIGN_PSET_CONFIRMATION_KIND;
 	network: string;
@@ -52,11 +52,7 @@ export function SignPsetConfirmation({
 }) {
 	const { inputs, issuances, outputs, netEffect, fees } = data.transaction;
 	const signs = new Set(data.signInputs);
-	const assetOf = (id: string) => {
-		const known = data.assets[id];
-
-		return new ShownAsset(id, known?.ticker, known?.decimals);
-	};
+	const assetOf = (id: string) => ShownAsset.of(id, data.assets);
 	const amountOf = (amount?: string, asset?: string) =>
 		amount === undefined || asset === undefined
 			? "Confidential"
@@ -164,6 +160,14 @@ export function SignPsetConfirmation({
 						/>
 					))}
 				</DetailsGroup>
+				<AssetsGroup
+					assets={[
+						...[...netEffect, ...fees, ...inputs, ...outputs].map((row) => row.asset),
+						...issuances.flatMap((issuance) => [issuance.asset, issuance.token]),
+					]
+						.filter((id) => id !== undefined)
+						.map(assetOf)}
+				/>
 			</ConfirmationDetails>
 		</ConfirmationLayout>
 	);

@@ -53,23 +53,35 @@ const liquidGetIdentitySharedKeyParamsSchema = z
 	})
 	.strict();
 
-/** An SSH identity hashes the challenge; any other signs the challenge as the digest itself. */
-export function isSshIdentity(identity: string): boolean {
-	return identity.startsWith("ssh://");
+export function requireIdentityOrigin(identity: string, origin: string | undefined): void {
+	if (origin !== undefined && webOriginOf(identity) === origin) return;
+
+	throw new WalletRpcInvalidParamsError(
+		"The identity does not belong to the requesting dapp.",
+		{ identity, origin },
+		WALLET_RPC_ERROR_REASONS.IDENTITY_ORIGIN_MISMATCH,
+	);
+}
+
+/** A blob: URL reports the origin of the page that made it, so the scheme is checked too. */
+function webOriginOf(identity: string): string | null {
+	try {
+		const { origin, protocol } = new URL(identity);
+
+		return protocol === "https:" || protocol === "http:" ? origin : null;
+	} catch {
+		return null;
+	}
 }
 
 const liquidSignIdentityParamsSchema = z
 	.object({
-		challenge: nonEmptyLowercaseEvenHexSchema,
+		challenge: z.string().regex(/^[0-9a-f]{64}$/u, "Expected a 32-byte digest as lowercase hex."),
 		curve: z.literal(LIQUID_IDENTITY_CURVE),
 		identity: identitySchema,
 		index: identityIndexSchema,
 	})
-	.strict()
-	.refine(({ challenge, identity }) => isSshIdentity(identity) || challenge.length === 64, {
-		message: "A challenge for an identity other than ssh:// must be a 32-byte digest.",
-		path: ["challenge"],
-	});
+	.strict();
 
 export function parseLiquidGetIdentityPublicKeyParams(
 	value: unknown,

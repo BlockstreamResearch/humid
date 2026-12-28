@@ -98,7 +98,7 @@ export function utxo(
 	txid = FUNDING_TXID,
 	overrides: Partial<SelectableUtxo> = {},
 ): SelectableUtxo {
-	return { amount, spendable: true, txOut: "00", txid, vout: 0, ...overrides };
+	return { amount, txOut: "00", txid, vout: 0, ...overrides };
 }
 
 export function chainHolding(scriptPubKeyHex = DERIVED_SCRIPT, amountSats = "50000"): ReadTxOut {
@@ -126,7 +126,7 @@ export function abiOf(source: string, parameters: Record<string, string> = {}): 
 
 export type Overrides = {
 	compile?: Dependencies["compiler"]["compile"];
-	compilerVersion?: string;
+	compilerVersions?: string[];
 	estimateFee?: Dependencies["estimateFee"];
 	fundingUtxos?: SelectableUtxo[];
 	holdingsOf?: Dependencies["wallet"]["holdingsOf"];
@@ -156,7 +156,7 @@ export function dependencies(overrides: Overrides = {}): Dependencies {
 			abi: overrides.programAbi ?? ((source) => abiOf(source)),
 			compile: overrides.compile ?? (() => COMPILED),
 			scriptHashOf: overrides.scriptHashOf ?? (() => "22".repeat(32)),
-			version: overrides.compilerVersion,
+			versions: overrides.compilerVersions,
 		},
 		estimateFee: overrides.estimateFee ?? sizedFee,
 		wallet: {

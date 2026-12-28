@@ -10,12 +10,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { keyManagerSecretMaterial } from "@/core/key-manager/secret-material";
+import { useCopyToClipboard } from "@/helpers/clipboard";
 import { cn } from "@/theme/utils.ts";
 import { UiButton } from "@/ui/UiButton/base";
 import { UiInput } from "@/ui/UiInput/base";
 
 import { useAuthCreateContext } from "../../../index";
-import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { MnemonicDisplayGrid } from "./MnemonicGrid";
 
 const CREATE_STEPS = ["reveal", "verify"] as const;

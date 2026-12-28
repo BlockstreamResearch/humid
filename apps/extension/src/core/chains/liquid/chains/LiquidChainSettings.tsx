@@ -5,7 +5,6 @@ import { UiButton } from "@/ui/UiButton/base";
 import { UiCollapsible, UiCollapsibleContent, UiCollapsibleTrigger } from "@/ui/UiCollapsible";
 import { UiField, UiFieldDescription, UiFieldGroup, UiFieldLabel } from "@/ui/UiField";
 import { UiInput } from "@/ui/UiInput/base";
-import { UiSwitch } from "@/ui/UiSwitch";
 import { UiTabs, UiTabsList, UiTabsTrigger } from "@/ui/UiTabs/base";
 
 import {
@@ -96,6 +95,7 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 			<UiField>
 				<UiFieldLabel>Headers</UiFieldLabel>
 				{headers.map((header, index) => (
+					// oxlint-disable-next-line react/no-array-index-key -- headers have no identity of their own
 					<div key={index} className="flex items-center gap-2">
 						<UiInput
 							placeholder="Header"
@@ -140,7 +140,7 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 					Add header
 				</UiButton>
 				<UiFieldDescription>
-					Sent on every request — use for servers that require an API key (e.g.{" "}
+					Sent with every request, for servers that require an API key (such as{" "}
 					<code>Authorization</code> or <code>x-api-key</code>).
 				</UiFieldDescription>
 			</UiField>
@@ -154,14 +154,6 @@ export function LiquidChainSettings({ chain, onChange }: LiquidChainSettingsProp
 					/>
 				</UiCollapsibleTrigger>
 				<UiCollapsibleContent className="flex flex-col gap-4">
-					<UiField orientation="horizontal">
-						<UiFieldLabel htmlFor="liquid-utxo-only">UTXO only</UiFieldLabel>
-						<UiSwitch
-							checked={backend.utxoOnly === true}
-							id="liquid-utxo-only"
-							onCheckedChange={(checked) => patchBackend({ utxoOnly: checked ? true : undefined })}
-						/>
-					</UiField>
 					<UiField>
 						<UiFieldLabel htmlFor="liquid-timeout">Timeout (seconds)</UiFieldLabel>
 						<UiInput

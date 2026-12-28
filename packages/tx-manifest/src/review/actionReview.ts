@@ -1,6 +1,7 @@
 import { confirmationModel, type ReviewedPlan } from "../confirmation";
 import { type Action, programOutputs } from "../document/manifest";
 import { type CreatedInstance, resolveCreatedInstance } from "../programs/instance";
+import { Refusal } from "../refusal";
 import type { ActionRequest } from "../request/request";
 import { inputHookScope, runHook, withHookValues } from "../transaction/hooks";
 import { resolveInputRules } from "../transaction/inputRules";
@@ -114,10 +115,12 @@ export class ActionReview {
 				(paid.returned.get(entry.asset) ?? 0n) -
 				(entry.asset === this.#context.policyAsset ? estimatedFeeSats : 0n),
 		}));
+		const deployment = deploymentAfter(action, found.created, scope);
 		const reviewed: ReviewedPlan = {
 			...draft,
 			template: action.template,
 			...(found.created === undefined ? {} : { createdInstance: found.created }),
+			...(deployment === undefined ? {} : { deployment }),
 			estimatedFeeSats,
 			feeRateSatsPerKvb: found.feeRateSatsPerKvb,
 			movements,
@@ -154,6 +157,36 @@ function runHooks(action: Action, scope: Scope): Scope {
 	return action.on_pre_broadcast === undefined
 		? running
 		: withHookValues(running, runHook(action.on_pre_broadcast.set, running));
+}
+
+function deploymentAfter(
+	action: Action,
+	created: CreatedInstance | undefined,
+	scope: Scope,
+): Record<string, string> | undefined {
+	if (action.on_post_broadcast === undefined) {
+		return created?.fields;
+	}
+
+	const set = runHook(action.on_post_broadcast.set, scope).instance;
+
+	if (created === undefined && Object.keys(set).length === 0) {
+		return undefined;
+	}
+
+	return { ...(created?.fields ?? recordedFields(scope.instance ?? {})), ...set };
+}
+
+function recordedFields(values: Record<string, unknown>): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(values).map(([name, value]) => {
+			if (typeof value === "object") {
+				throw new Refusal(`Field ${name} holds a value this runtime cannot record yet.`);
+			}
+
+			return [name, String(value)];
+		}),
+	);
 }
 
 function withWitnessValues(
